@@ -1,3 +1,339 @@
 <!DOCTYPE html>
-<meta name="viewport" content="width=device-width">
-<h1>HELLO, UNIVERSE!</h1>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Money">
+<meta name="theme-color" content="#eec2a7">
+<title>My Money</title>
+<style>
+:root{--bg:#eec2a7;--card:#fbe6da;--ink:#3d2418;--soft:#694636;--main:#b9603a;--line:#e0a98a;--btn:#fff}
+[data-theme=dark]{--bg:#000;--card:#111;--ink:#ffeee5;--soft:#bfa093;--main:#ff9e7a;--line:#2a2a2a;--btn:#2b160c}
+[data-theme=mint]{--bg:#ecf8f2;--card:#fff;--ink:#14372a;--soft:#547a6a;--main:#69cfa3;--line:#cfeadd;--btn:#2b160c}
+html{background:var(--bg);accent-color:var(--main);-webkit-tap-highlight-color:transparent}
+[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+#scroll{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.4rem}h2{font-size:1rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin-bottom:8px}
+header select,header input{width:auto;margin:0}
+button{cursor:pointer}
+.main{background:var(--main);color:var(--btn);border:0;font-weight:700}
+.total{font-size:1.9rem;font-weight:800}
+.soft{color:var(--soft);font-size:.85rem}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.bar{height:10px;background:var(--line);border-radius:6px;margin:4px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--main)}
+.item{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.item div{flex:1;min-width:0;overflow-wrap:anywhere}
+.item button{width:auto;margin:0;padding:4px 10px}
+#lock{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;padding:16px}
+[hidden]{display:none!important}
+.warn{color:#c62828;font-weight:700}
+</style>
+</head>
+<body>
+<div id="lock" hidden><form class="card" id="unlock"><h2>Enter your PIN</h2>
+<input id="code" type="password" inputmode="numeric" autocomplete="off" required><button class="main">Open</button>
+<button type="button" id="forgot">Forgot PIN</button></form></div>
+<div id="scroll">
+<main>
+<header><h1>My Money</h1>
+<select id="theme" aria-label="Theme"><option value="peach">Peach</option><option value="dark">Dark</option><option value="mint">Mint</option></select></header>
+
+<div class="card">
+<div class="row"><span class="soft">Spent in</span></div>
+<input type="month" id="month" aria-label="Month">
+<div class="total" id="spent"></div>
+<div class="soft" id="compare"></div>
+<div class="soft" id="received"></div>
+</div>
+
+<form class="card" id="form">
+<h2>Quick add</h2>
+<select id="type"><option value="out">Money spent</option><option value="in">Money received</option></select>
+<input id="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="Amount (UGX)" required>
+<select id="account" aria-label="Account"></select>
+<select id="category" aria-label="Category"></select>
+<input id="date" type="date" aria-label="Date" required>
+<input id="note" placeholder="Note (optional)" maxlength="80">
+<button class="main">Save</button>
+</form>
+
+<div class="card"><h2>Spending by account</h2><div id="byAccount"></div></div>
+<div class="card"><h2>Spending by category</h2><div id="byCategory"></div></div>
+<div class="card"><h2>Budgets this month</h2><div id="budgets"></div></div>
+<div class="card"><h2>Savings goals</h2><div id="goals"></div></div>
+<div class="card"><h2>Bills</h2><div id="bills"></div></div>
+<div class="card"><h2>Debts</h2><div id="debts"></div></div>
+<form class="card" id="planForm">
+<h2>Add a budget, goal, bill or debt</h2>
+<select id="kind" aria-label="What to add"><option value="budget">Monthly budget</option><option value="goal">Savings goal</option><option value="bill">Bill</option><option value="owed">Someone owes me</option><option value="owe">I owe someone</option></select>
+<select id="budgetCat" aria-label="Budget category"></select>
+<input id="planName" placeholder="Name" maxlength="60">
+<input id="planAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="Amount (UGX)" required>
+<label class="soft" id="dueLabel">Due date<input id="due" type="date"></label>
+<button class="main">Add</button>
+</form>
+<div class="card"><h2>Records this month</h2><div id="list"></div></div>
+
+<div class="card">
+<h2>Settings</h2>
+<button type="button" id="addAccount">Add a bank or account</button>
+<button type="button" id="addCategory">Add a category</button>
+<button type="button" id="pin">Set or remove PIN</button>
+<button type="button" id="backup">Save a backup</button>
+<label class="soft">Restore a backup<input type="file" id="restore" accept=".json"></label>
+<div class="soft">Your records are saved only on this device.</div>
+</div>
+</main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'mymoney';
+let data = {theme:'peach', records:[],
+  plans:[], accounts:['Cash','MTN Mobile Money','Airtel Money','Bank 1','Bank 2'],
+  categories:['Food','Transport','Rent','Airtime & data','School fees','Family','Health','Shopping','Salary','Other']};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) data = s; } catch (e) {}
+data.plans = data.plans || [];
+
+function valid(d){
+  return d && Array.isArray(d.records) && Array.isArray(d.accounts) && Array.isArray(d.categories)
+    && (d.plans === undefined || (Array.isArray(d.plans) && d.plans.every(x => x && Number.isFinite(x.amount))))
+    && d.records.every(r => r && typeof r.date === 'string' && Number.isFinite(r.amount));
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { alert('Could not save. Turn off private browsing and try again.'); }
+}
+const money = n => 'UGX ' + n.toLocaleString('en-US');
+const pad = n => String(n).padStart(2,'0');
+const now = new Date();
+const today = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+$('date').value = today;
+$('month').value = today.slice(0,7);
+
+function el(tag, text, cls){
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function fill(select, items){
+  const old = select.value;
+  select.replaceChildren(...items.map(i => new Option(i, i)));
+  if (items.includes(old)) select.value = old;
+}
+const sum = list => list.reduce((t,r) => t + r.amount, 0);
+
+function chart(box, list, field){
+  const totals = {};
+  list.forEach(r => totals[r[field]] = (totals[r[field]] || 0) + r.amount);
+  const rows = Object.entries(totals).sort((a,b) => b[1]-a[1]);
+  box.replaceChildren();
+  if (!rows.length) box.append(el('div','Nothing yet.','soft'));
+  rows.forEach(([name, value]) => {
+    const row = el('div', undefined, 'row');
+    row.append(el('span', name), el('b', money(value)));
+    const bar = el('div', undefined, 'bar'), fillBar = el('i');
+    fillBar.style.width = (value / rows[0][1] * 100) + '%';
+    bar.append(fillBar);
+    box.append(row, bar);
+  });
+}
+
+function render(){
+  document.documentElement.dataset.theme = data.theme;
+  $('theme').value = data.theme;
+  document.querySelector('meta[name=theme-color]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  fill($('account'), data.accounts);
+  fill($('category'), data.categories);
+
+  const month = $('month').value || today.slice(0,7);
+  const [y,m] = month.split('-').map(Number);
+  const prev = m === 1 ? (y-1)+'-12' : y+'-'+pad(m-1);
+  const inMonth = data.records.filter(r => r.date.startsWith(month));
+  const out = inMonth.filter(r => r.type === 'out');
+  const spent = sum(out);
+  const before = sum(data.records.filter(r => r.type === 'out' && r.date.startsWith(prev)));
+
+  $('spent').textContent = money(spent);
+  $('compare').textContent = !before ? 'No spending recorded the month before.'
+    : money(Math.abs(spent-before)) + (spent > before ? ' more' : ' less') + ' than the month before';
+  $('received').textContent = 'Received: ' + money(sum(inMonth.filter(r => r.type === 'in')));
+  chart($('byAccount'), out, 'account');
+  chart($('byCategory'), out, 'category');
+
+  renderPlans(out);
+  const list = $('list');
+  list.replaceChildren();
+  if (!inMonth.length) list.append(el('div','Add your first record above.','soft'));
+  [...inMonth].sort((a,b) => b.date.localeCompare(a.date)).forEach(r => {
+    const item = el('div', undefined, 'item'), info = el('div');
+    info.append(el('b', (r.type === 'in' ? '+ ' : '- ') + money(r.amount)),
+      el('div', [r.date, r.category, r.account, r.note].filter(Boolean).join(' · '), 'soft'));
+    const del = el('button','✕');
+    del.type = 'button';
+    del.setAttribute('aria-label','Delete record');
+    del.onclick = () => {
+      if (!confirm('Delete this record?')) return;
+      data.records.splice(data.records.indexOf(r), 1); save(); render();
+    };
+    item.append(info, del);
+    list.append(item);
+  });
+}
+
+function button(text, action){
+  const b = el('button', text); b.type = 'button'; b.onclick = action; return b;
+}
+function remove(x){
+  if (!confirm('Delete this?')) return;
+  data.plans.splice(data.plans.indexOf(x), 1); save(); render();
+}
+function progress(part){
+  const bar = el('div', undefined, 'bar'), inner = el('i');
+  inner.style.width = Math.min(100, part * 100) + '%';
+  bar.append(inner); return bar;
+}
+function renderPlans(out){
+  fill($('budgetCat'), data.categories);
+  const boxes = {budget:$('budgets'), goal:$('goals'), bill:$('bills'), debt:$('debts')};
+  Object.values(boxes).forEach(b => b.replaceChildren());
+  data.plans.forEach(x => {
+    const box = boxes[x.kind === 'owe' || x.kind === 'owed' ? 'debt' : x.kind];
+    if (!box) return;
+    const item = el('div', undefined, 'item'), info = el('div');
+    item.append(info);
+    if (x.kind === 'budget') {
+      const used = sum(out.filter(r => r.category === x.name)), part = used / x.amount;
+      info.append(el('b', x.name), el('div', money(used) + ' of ' + money(x.amount), 'soft'), progress(part));
+      if (part >= 0.8) info.append(el('div', part > 1 ? 'Over budget!' : '80% or more used', 'warn'));
+    } else if (x.kind === 'goal') {
+      info.append(el('b', x.name), el('div', money(x.saved || 0) + ' of ' + money(x.amount), 'soft'), progress((x.saved || 0) / x.amount));
+      item.append(button('+', () => {
+        const n = Number(prompt('How much did you save? (UGX)'));
+        if (n > 0) { x.saved = (x.saved || 0) + n; save(); render(); }
+      }));
+    } else if (x.kind === 'bill') {
+      info.append(el('b', x.name + ' · ' + money(x.amount)), el('div', 'Due ' + x.due, x.due <= today ? 'warn' : 'soft'));
+      item.append(button('Remind', () => remind(x)));
+    } else {
+      info.append(el('b', (x.kind === 'owe' ? 'You owe ' : 'Owes you: ') + x.name),
+        el('div', money(x.amount) + (x.due ? ' · by ' + x.due : ''), 'soft'));
+    }
+    const del = button('✕', () => remove(x)); del.setAttribute('aria-label', 'Delete');
+    item.append(del);
+    box.append(item);
+  });
+  Object.values(boxes).forEach(b => { if (!b.children.length) b.append(el('div','Nothing yet.','soft')); });
+}
+function remind(x){
+  const d = x.due.replace(/-/g, '');
+  const text = (x.name + ' ' + money(x.amount)).replace(/[\\;,]/g, '\\$&');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My Money//EN','BEGIN:VEVENT',
+    'UID:' + Date.now() + '@mymoney', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g,''),
+    'DTSTART:' + d + 'T090000', 'DURATION:PT30M', 'SUMMARY:Pay ' + text,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Pay ' + text,'TRIGGER:PT0M','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'}));
+  a.download = 'bill-reminder.ics';
+  a.click();
+}
+function planFields(){
+  const k = $('kind').value;
+  $('budgetCat').hidden = k !== 'budget';
+  $('planName').hidden = k === 'budget';
+  $('planName').required = k !== 'budget';
+  $('dueLabel').hidden = k === 'budget' || k === 'goal';
+  $('due').required = k === 'bill';
+}
+$('kind').onchange = planFields;
+planFields();
+$('planForm').onsubmit = e => {
+  e.preventDefault();
+  const kind = $('kind').value, amount = Number($('planAmount').value);
+  const name = kind === 'budget' ? $('budgetCat').value : $('planName').value.trim();
+  if (!name || !(amount > 0)) return;
+  if (kind === 'budget') data.plans = data.plans.filter(x => !(x.kind === 'budget' && x.name === name));
+  data.plans.push({kind, name, amount, due: $('dueLabel').hidden ? '' : $('due').value});
+  save();
+  $('planName').value = ''; $('planAmount').value = ''; $('due').value = '';
+  render();
+};
+
+const PIN = 'mymoney-pin';
+async function hash(text){
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function stored(){ try { return localStorage.getItem(PIN); } catch (e) { return null; } }
+function lock(on){ $('lock').hidden = !on; $('scroll').hidden = on; $('code').value = ''; }
+$('pin').onclick = async () => {
+  if (stored()) {
+    if (confirm('Remove your PIN?')) localStorage.removeItem(PIN);
+    return;
+  }
+  const code = prompt('Choose a PIN of 4 or more digits');
+  if (code === null) return;
+  if (!/^\d{4,}$/.test(code)) return alert('Use at least 4 digits.');
+  if (prompt('Type the PIN again') !== code) return alert('The PINs did not match.');
+  localStorage.setItem(PIN, await hash(code));
+  alert('PIN set.');
+};
+$('unlock').onsubmit = async e => {
+  e.preventDefault();
+  if (await hash($('code').value) === stored()) lock(false);
+  else { alert('Wrong PIN.'); $('code').value = ''; }
+};
+$('forgot').onclick = () => {
+  if (!confirm('This erases ALL records and the PIN on this device. Continue?')) return;
+  localStorage.removeItem(PIN); localStorage.removeItem(KEY); location.reload();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && stored()) lock(true); });
+if (stored()) lock(true);
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const amount = Number($('amount').value);
+  if (!(amount > 0)) return;
+  data.records.push({type:$('type').value, amount, account:$('account').value,
+    category:$('category').value, date:$('date').value, note:$('note').value.trim()});
+  save();
+  $('month').value = $('date').value.slice(0,7);
+  $('amount').value = ''; $('note').value = '';
+  render();
+};
+$('month').onchange = render;
+$('theme').onchange = () => { data.theme = $('theme').value; save(); render(); };
+function addTo(list, question){
+  const name = (prompt(question) || '').trim();
+  if (name && !list.includes(name)) { list.push(name); save(); render(); }
+}
+$('addAccount').onclick = () => addTo(data.accounts, 'Name of the bank or account?');
+$('addCategory').onclick = () => addTo(data.categories, 'Name of the category?');
+$('backup').onclick = () => {
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:'application/json'}));
+  a.download = 'money-backup-' + today + '.json';
+  a.click();
+};
+$('restore').onchange = async e => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    if (!valid(d)) throw 0;
+    if (confirm('Replace current records with this backup?')) { data = d; data.plans = data.plans || []; save(); render(); }
+  } catch (err) { alert('That is not a valid backup file.'); }
+  e.target.value = '';
+};
+render();
+</script>
+</body>
+</html>
