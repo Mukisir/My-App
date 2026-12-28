@@ -35,6 +35,12 @@ button{cursor:pointer}
 #lock{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;padding:16px}
 [hidden]{display:none!important}
 .warn{color:#c62828;font-weight:700}
+main{padding-bottom:110px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;margin:0;padding:4px 0;font-size:.72rem;color:var(--soft)}
+nav button span{display:block;font-size:1.25rem;border-radius:14px;width:52px;margin:auto}
+nav button[aria-current=page]{color:var(--ink);font-weight:700}
+nav button[aria-current=page] span{background:var(--line)}
 </style>
 </head>
 <body>
@@ -46,7 +52,7 @@ button{cursor:pointer}
 <header><h1>My Money</h1>
 <select id="theme" aria-label="Theme"><option value="peach">Peach</option><option value="dark">Dark</option><option value="mint">Mint</option></select></header>
 
-<div class="card">
+<div class="card" data-tab="home">
 <div class="row"><span class="soft">Spent in</span></div>
 <input type="month" id="month" aria-label="Month">
 <div class="total" id="spent"></div>
@@ -54,7 +60,7 @@ button{cursor:pointer}
 <div class="soft" id="received"></div>
 </div>
 
-<form class="card" id="form">
+<form class="card" id="form" data-tab="add">
 <h2>Quick add</h2>
 <select id="type"><option value="out">Money spent</option><option value="in">Money received</option></select>
 <input id="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="Amount (UGX)" required>
@@ -65,13 +71,13 @@ button{cursor:pointer}
 <button class="main">Save</button>
 </form>
 
-<div class="card"><h2>Spending by account</h2><div id="byAccount"></div></div>
-<div class="card"><h2>Spending by category</h2><div id="byCategory"></div></div>
-<div class="card"><h2>Budgets this month</h2><div id="budgets"></div></div>
-<div class="card"><h2>Savings goals</h2><div id="goals"></div></div>
-<div class="card"><h2>Bills</h2><div id="bills"></div></div>
-<div class="card"><h2>Debts</h2><div id="debts"></div></div>
-<form class="card" id="planForm">
+<div class="card" data-tab="home"><h2>Spending by account</h2><div id="byAccount"></div></div>
+<div class="card" data-tab="home"><h2>Spending by category</h2><div id="byCategory"></div></div>
+<div class="card" data-tab="plans"><h2>Budgets this month</h2><div id="budgets"></div></div>
+<div class="card" data-tab="plans"><h2>Savings goals</h2><div id="goals"></div></div>
+<div class="card" data-tab="plans"><h2>Bills</h2><div id="bills"></div></div>
+<div class="card" data-tab="plans"><h2>Debts</h2><div id="debts"></div></div>
+<form class="card" id="planForm" data-tab="plans">
 <h2>Add a budget, goal, bill or debt</h2>
 <select id="kind" aria-label="What to add"><option value="budget">Monthly budget</option><option value="goal">Savings goal</option><option value="bill">Bill</option><option value="owed">Someone owes me</option><option value="owe">I owe someone</option></select>
 <select id="budgetCat" aria-label="Budget category"></select>
@@ -80,9 +86,9 @@ button{cursor:pointer}
 <label class="soft" id="dueLabel">Due date<input id="due" type="date"></label>
 <button class="main">Add</button>
 </form>
-<div class="card"><h2>Records this month</h2><div id="list"></div></div>
+<div class="card" data-tab="records"><h2 id="recordsTitle">Records</h2><div id="list"></div></div>
 
-<div class="card">
+<div class="card" data-tab="settings">
 <h2>Settings</h2>
 <button type="button" id="addAccount">Add a bank or account</button>
 <button type="button" id="addCategory">Add a category</button>
@@ -93,6 +99,13 @@ button{cursor:pointer}
 </div>
 </main>
 </div>
+<nav aria-label="Sections">
+<button type="button" data-go="home"><span>🏠</span>Home</button>
+<button type="button" data-go="records"><span>🧾</span>Records</button>
+<button type="button" data-go="add"><span>➕</span>Add</button>
+<button type="button" data-go="plans"><span>🎯</span>Plans</button>
+<button type="button" data-go="settings"><span>⚙️</span>Settings</button>
+</nav>
 <script>
 const $ = id => document.getElementById(id);
 const KEY = 'mymoney';
@@ -171,9 +184,10 @@ function render(){
   chart($('byCategory'), out, 'category');
 
   renderPlans(out);
+  $('recordsTitle').textContent = 'Records for ' + new Date(y, m-1).toLocaleString('en', {month:'long', year:'numeric'});
   const list = $('list');
   list.replaceChildren();
-  if (!inMonth.length) list.append(el('div','Add your first record above.','soft'));
+  if (!inMonth.length) list.append(el('div','No records yet. Tap Add to make one.','soft'));
   [...inMonth].sort((a,b) => b.date.localeCompare(a.date)).forEach(r => {
     const item = el('div', undefined, 'item'), info = el('div');
     info.append(el('b', (r.type === 'in' ? '+ ' : '- ') + money(r.amount)),
@@ -276,26 +290,44 @@ async function hash(text){
 }
 function stored(){ try { return localStorage.getItem(PIN); } catch (e) { return null; } }
 function lock(on){ $('lock').hidden = !on; $('scroll').hidden = on; $('code').value = ''; }
-$('pin').onclick = async () => {
-  if (stored()) {
-    if (confirm('Remove your PIN?')) localStorage.removeItem(PIN);
-    return;
-  }
+const PHONE = 'mymoney-phone';
+const last9 = text => (text || '').replace(/\D/g, '').slice(-9);
+async function choosePin(){
   const code = prompt('Choose a PIN of 4 or more digits');
-  if (code === null) return;
-  if (!/^\d{4,}$/.test(code)) return alert('Use at least 4 digits.');
-  if (prompt('Type the PIN again') !== code) return alert('The PINs did not match.');
+  if (code === null) return false;
+  if (!/^\d{4,}$/.test(code)) { alert('Use at least 4 digits.'); return false; }
+  if (prompt('Type the PIN again') !== code) { alert('The PINs did not match.'); return false; }
+  const phone = last9(prompt('Your phone number, to reset a forgotten PIN'));
+  if (phone.length < 9) { alert('Enter your full phone number. PIN not set.'); return false; }
+  localStorage.setItem(PHONE, await hash(phone));
   localStorage.setItem(PIN, await hash(code));
   alert('PIN set.');
+  return true;
+}
+function clearPin(){ localStorage.removeItem(PIN); localStorage.removeItem(PHONE); }
+$('pin').onclick = async () => {
+  if (!stored()) return choosePin();
+  if (confirm('Remove your PIN?')) clearPin();
 };
 $('unlock').onsubmit = async e => {
   e.preventDefault();
   if (await hash($('code').value) === stored()) lock(false);
   else { alert('Wrong PIN.'); $('code').value = ''; }
 };
-$('forgot').onclick = () => {
-  if (!confirm('This erases ALL records and the PIN on this device. Continue?')) return;
-  localStorage.removeItem(PIN); localStorage.removeItem(KEY); location.reload();
+$('forgot').onclick = async () => {
+  const saved = localStorage.getItem(PHONE);
+  if (saved) {
+    const typed = prompt('Enter the phone number you saved with your PIN');
+    if (typed === null) return;
+    if (await hash(last9(typed)) === saved) {
+      clearPin(); lock(false);
+      if (!await choosePin()) alert('Your PIN is off. Set a new one in Settings.');
+      return;
+    }
+    alert('That number does not match.');
+  }
+  if (!confirm('Erase ALL records and the PIN on this device?')) return;
+  clearPin(); localStorage.removeItem(KEY); location.reload();
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden && stored()) lock(true); });
 if (stored()) lock(true);
@@ -309,9 +341,21 @@ $('form').onsubmit = e => {
   save();
   $('month').value = $('date').value.slice(0,7);
   $('amount').value = ''; $('note').value = '';
+  const saveButton = $('form').querySelector('.main');
+  saveButton.textContent = 'Saved ✓';
+  setTimeout(() => saveButton.textContent = 'Save', 1500);
   render();
 };
 $('month').onchange = render;
+function show(name){
+  document.querySelectorAll('[data-tab]').forEach(c => c.hidden = c.dataset.tab !== name);
+  document.querySelectorAll('[data-go]').forEach(b => {
+    if (b.dataset.go === name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  $('scroll').scrollTop = 0;
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+show('home');
 $('theme').onchange = () => { data.theme = $('theme').value; save(); render(); };
 function addTo(list, question){
   const name = (prompt(question) || '').trim();
