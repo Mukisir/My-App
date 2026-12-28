@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="My Money">
+<meta name="apple-mobile-web-app-title" content="Wallo">
 <meta name="theme-color" content="#eec2a7">
-<title>My Money</title>
+<title>Wallo</title>
 <style>
 :root{--bg:#eec2a7;--card:#fbe6da;--ink:#3d2418;--soft:#694636;--main:#b9603a;--line:#e0a98a;--btn:#fff}
 [data-theme=dark]{--bg:#000;--card:#111;--ink:#ffeee5;--soft:#bfa093;--main:#ff9e7a;--line:#2a2a2a;--btn:#2b160c}
@@ -49,7 +49,7 @@ nav button[aria-current=page] span{background:var(--line)}
 <button type="button" id="forgot">Forgot PIN</button></form></div>
 <div id="scroll">
 <main>
-<header><h1>My Money</h1>
+<header><h1>Wallo</h1>
 <select id="theme" aria-label="Theme"><option value="peach">Peach</option><option value="dark">Dark</option><option value="mint">Mint</option></select></header>
 
 <div class="card" data-tab="home">
@@ -251,7 +251,7 @@ function renderPlans(out){
 function remind(x){
   const d = x.due.replace(/-/g, '');
   const text = (x.name + ' ' + money(x.amount)).replace(/[\\;,]/g, '\\$&');
-  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My Money//EN','BEGIN:VEVENT',
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wallo//EN','BEGIN:VEVENT',
     'UID:' + Date.now() + '@mymoney', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g,''),
     'DTSTART:' + d + 'T090000', 'DURATION:PT30M', 'SUMMARY:Pay ' + text,
     'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Pay ' + text,'TRIGGER:PT0M','END:VALARM',
