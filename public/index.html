@@ -22,7 +22,7 @@ main{max-width:480px;margin:auto;padding:16px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:1.4rem}h2{font-size:1rem;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin-bottom:8px}
+input,select,button{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin-bottom:8px}
 header select,header input{width:auto;margin:0}
 button{cursor:pointer}
 .main{background:var(--main);color:var(--btn);border:0;font-weight:700}
@@ -96,53 +96,188 @@ nav button:active{transform:none}
 #liquid[data-page=settings] i:last-of-type{translate:0 -55vh}
 #liquid[data-page=settings] b{translate:-40px 40px}
 #lock{background:transparent}
+#buddy{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:26px;margin-bottom:12px;background:linear-gradient(120deg,#ff9e7a,#ffd36e);color:#2b160c;border:0}
+#buddy svg{width:74px;height:74px;flex:none;animation:bob 2.4s ease-in-out infinite}
+#buddy.wiggle svg{animation:wiggle .6s}
+#say{font-weight:700;font-size:.95rem}
+#buddy small{display:block;font-weight:400;opacity:.75;margin-top:4px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes wiggle{20%{transform:rotate(-18deg) scale(1.1)}45%{transform:rotate(16deg)}70%{transform:rotate(-8deg)}}
+.fly{position:fixed;z-index:20;left:50%;top:55%;font-size:2rem;pointer-events:none}
+#venn svg{display:block;width:100%;height:auto;fill:var(--ink);font-family:system-ui,sans-serif}
+#venn svg{max-width:360px;margin:0 auto 12px;transform-origin:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+#venn .row{padding:4px 0}
+#liquid i:first-of-type{background:#ff7a9c}
+#liquid i:last-of-type{background:#7c6bff}
+#liquid b{background:#ff9e7a}
+#liquid b+b{background:#3fd6b4}
+h1::after{content:" 💸"}
+#splash{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-content:center;justify-items:center;gap:18px;animation:leave .4s ease-in 1.6s forwards}
+#splash .logo{width:128px;height:128px;border-radius:30px;box-shadow:0 0 60px rgba(242,193,78,.45);animation:drop .7s cubic-bezier(.2,1.6,.4,1) both}
+#splash b{color:#ffeee5;font-size:1.8rem;letter-spacing:.18em;animation:rise .6s .3s both}
+@keyframes drop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+#splash .eyes{transform-box:fill-box;transform-origin:center}
+#splash .eyes{animation:blink .3s .85s ease-in-out}
+@keyframes blink{50%{transform:scaleY(.1)}}
+@keyframes leave{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
+.tap{cursor:pointer;border-radius:10px}
+.tap:active{background:color-mix(in srgb,var(--main) 25%,transparent)}
+.row.tap b::after,.item .tap b::after{content:" ›";color:var(--soft)}
+#month+#spent{cursor:pointer}
+.stat{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.stat b{text-align:right}
+html{font-size:112.5%;-webkit-text-size-adjust:100%}
+#clock{height:17px;width:auto;margin-left:auto;fill:#7a5608}
+[data-theme=dark] #clock{fill:#f5cf73;filter:drop-shadow(0 0 4px rgba(245,207,115,.65))}
+#clock .colon{animation:tick 2s steps(1) infinite}
+@keyframes tick{50%{opacity:.2}}
+#venn .row.tap b::after{content:none}
+#venn .row{font-size:.82rem;align-items:center}
+#venn .row b{white-space:nowrap}
+.adder{display:flex;gap:8px;padding:4px 0 6px}
+.adder input{margin:0;flex:1;min-width:0}
+.adder button{margin:0;width:auto;padding:10px 12px}
+#spentTotal{font-size:1.6rem;white-space:nowrap;margin-bottom:6px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.head h2{margin:0}
+.smalldate{width:auto!important;font-size:.75rem!important;min-height:30px!important;padding:3px 10px!important;margin:0!important;flex:none}
+.gap{margin-top:36px}
+#rows .row,#balances .row{font-size:.82rem;align-items:center;padding:8px 0}
+#rows .row b,#balances .row b{white-space:nowrap}
+#rows .row b::after{content:none}
+#spent{white-space:nowrap;margin:6px 0}
+.stat{font-size:.85rem;align-items:center}
+.stat b{white-space:nowrap}
+.adder[hidden]{display:none}
+#sheet{display:block;width:100%;box-sizing:border-box;height:62vh;min-height:320px;resize:none;border:0;border-radius:12px;outline:0;margin:0;padding:0 6px;font:inherit;font-size:1rem;line-height:32px;color:var(--ink);background-color:transparent;background-image:repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--soft) 55%,transparent) 31px 32px);background-attachment:local}
+[hidden]#noteView,[hidden]#noteList,#styles[hidden],#pad[hidden]{display:none}
+.small{width:auto;margin:0;padding:6px 12px;font-size:.85rem}
+.note{display:block;width:100%;text-align:left;margin:8px 0 0;padding:10px 12px}
+.note b,.note span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.note span{font-size:.8rem;opacity:.7;font-weight:400}
+.bar2,.tools{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.bar2 span{flex:1}
+.bar2 button,.tools button{width:auto;margin:0;padding:6px 9px;font-size:.85rem;min-height:36px}
+.tools{margin:6px 0}
+#noteDate{text-align:center;font-size:.75rem;margin:6px 0}
+#page{min-height:46vh;outline:0;line-height:1.6;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#page:empty::before{content:"Start writing…";color:var(--soft)}
+#page h1::after{content:none}
+#page h1{font-size:1.5rem;margin:4px 0}#page h2{font-size:1.15rem;margin:4px 0}
+#page ul,#page ol{padding-left:24px;margin:4px 0}
+#page ul.check{list-style:none;padding-left:0}
+#page ul.check li{position:relative;padding-left:32px;min-height:28px}
+#page ul.check li::before{content:"";position:absolute;left:2px;top:3px;width:18px;height:18px;border:2px solid var(--soft);border-radius:50%}
+#page ul.check li.done{opacity:.55;text-decoration:line-through}
+#page ul.check li.done::before{content:"✓";background:#f5c451;border-color:#f5c451;color:#222;text-align:center;line-height:18px;font-weight:700}
+#page table{width:100%;border-collapse:collapse;table-layout:fixed;margin:6px 0}
+#page td{border:1px solid var(--soft);padding:4px 6px;vertical-align:top}
+#page img{max-width:100%;border-radius:10px;display:block;margin:6px 0}
+#pad{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+#canvas{flex:1;width:100%;min-height:0;background:#fff;border-radius:16px;touch-action:none}
+.row.tap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#menu{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#menu[hidden]{display:none}
+#menuBox{width:100%;max-width:460px;margin:0 auto;background:var(--card);text-align:center}
+#menuBox button{width:100%;margin:8px 0 0}
+#menuBox .danger{color:#ff5a5f;font-weight:700}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 512 512"><defs><radialGradient id="sp-bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#2b2b2b"/><stop offset="1" stop-color="#000000"/></radialGradient><linearGradient id="sp-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c14e"/><stop offset="1" stop-color="#9a6b0c"/></linearGradient><linearGradient id="sp-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ff0b8"/><stop offset="1" stop-color="#1f9d63"/></linearGradient><linearGradient id="sp-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ae"/><stop offset="1" stop-color="#e09a18"/></linearGradient></defs><rect width="512" height="512" fill="url(#sp-bg)"/><ellipse cx="256" cy="438" rx="190" ry="20" fill="#9a6b0c" opacity=".22"/><rect x="70" y="128" width="348" height="150" rx="30" fill="#5c3f05"/><g fill="url(#sp-n)" stroke="#0c5c38" stroke-width="5"><rect x="112" y="92" width="270" height="140" rx="16" transform="rotate(-9 247 162)"/><rect x="126" y="122" width="270" height="140" rx="16" transform="rotate(3 261 192)"/></g><circle cx="264" cy="166" r="27" fill="#e9fff2" transform="rotate(3 261 192)"/><path d="M58 196 q0 -20 26 -14 l12 3 H414 a38 38 0 0 1 38 38 V386 a40 40 0 0 1 -40 40 H98 a40 40 0 0 1 -40 -40Z" fill="url(#sp-l)"/><path d="M82 214 H428 M82 402 H428" stroke="#fff0c2" stroke-width="5" stroke-dasharray="16 12" stroke-linecap="round" fill="none"/><path d="M466 260 H352 a50 50 0 0 0 0 100 H466 q10 0 10 -12 V272 q0 -12 -10 -12Z" fill="#ffd97a" stroke="#5c3f05" stroke-width="6"/><circle cx="362" cy="310" r="23" fill="url(#sp-c)" stroke="#8a5200" stroke-width="5"/><g class="eyes" fill="#2b160c"><circle cx="150" cy="288" r="22"/><circle cx="250" cy="288" r="22"/><g fill="#fff"><circle cx="158" cy="280" r="8"/><circle cx="258" cy="280" r="8"/></g></g><path d="M176 324 q24 30 48 0" fill="none" stroke="#2b160c" stroke-width="10" stroke-linecap="round"/><g fill="#ff6f8e" opacity=".75"><ellipse cx="112" cy="328" rx="24" ry="13"/><ellipse cx="288" cy="328" rx="24" ry="13"/></g></svg><b>WALLO</b></div>
 <div id="lock" hidden><form class="card" id="unlock"><h2>Wallo is locked</h2>
 <button type="button" id="faceOpen" class="main" hidden>Open with Face ID</button>
 <input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter your PIN" required><button class="main">Open</button>
 <button type="button" id="forgot">Forgot PIN</button></form></div>
+<div id="pad" hidden><div class="tools"><button type="button" id="padCancel">Cancel</button>
+<button type="button" data-ink="#111111" aria-label="Black">⚫</button><button type="button" data-ink="#e5484d" aria-label="Red">🔴</button><button type="button" data-ink="#2f6fed" aria-label="Blue">🔵</button><button type="button" data-ink="#f5b301" aria-label="Yellow">🟡</button>
+<button type="button" id="padClear">Clear</button><button type="button" id="padDone" class="main">Done</button></div><canvas id="canvas"></canvas></div>
+<div id="menu" hidden><div class="card" id="menuBox" role="dialog" aria-label="Account options"></div></div>
 <div id="liquid" aria-hidden="true"><i></i><i></i><b></b><b></b></div>
 <div id="scroll">
 <main>
 <header><h1>Wallo</h1>
+<svg id="clock" role="img"></svg>
 <select id="theme" aria-label="Theme"><option value="peach">Peach</option><option value="dark">Dark</option><option value="mint">Mint</option></select></header>
 
+<button type="button" id="buddy" data-tab="home">
+<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="16" y="6" width="44" height="28" rx="5" fill="#57c98b" stroke="#0c5c38" stroke-width="2" transform="rotate(-8 38 20)"/><rect x="6" y="20" width="68" height="54" rx="16" fill="#8a4523"/><g id="eyes"></g><path id="mouth" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
+<span><span id="say" aria-live="polite"></span><small>Tap me for another</small></span></button>
+
 <div class="card hero" data-tab="home">
-<div class="row"><span class="soft">Spent in</span></div>
+<div class="row"><span class="soft" id="leftLabel">Money left</span></div>
 <input type="month" id="month" aria-label="Month">
 <div class="total" id="spent"></div>
 <div class="soft" id="compare"></div>
 <div class="soft" id="received"></div>
 </div>
 
+<div class="card" id="addRows" data-tab="add">
+<div class="head"><h2>Add money 💰</h2><input id="addDate" class="smalldate" type="date" aria-label="Date"></div>
+<div id="rows"></div>
+<div class="soft">Tap an account and type the money you have put in it.</div>
+<button type="button" id="moreAccount" class="gap">+ Add another account</button>
+<form id="newAccount" class="adder" hidden><input id="newName" maxlength="30" autocomplete="off" placeholder="Name of bank or account" aria-label="Name of bank or account"><button class="main">Add</button></form>
+<button type="button" id="details">More details (category, note)</button>
+</div>
+
 <form class="card" id="form" data-tab="add">
-<h2>Quick add</h2>
+<div class="head"><h2>Quick add</h2><input id="date" class="smalldate" type="date" aria-label="Date" required></div>
 <select id="type"><option value="out">Money spent</option><option value="in">Money received</option></select>
-<input id="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="Amount (UGX)" required>
+<input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Amount (UGX)" required>
 <select id="account" aria-label="Account"></select>
 <select id="category" aria-label="Category"></select>
-<input id="date" type="date" aria-label="Date" required>
 <input id="note" placeholder="Note (optional)" maxlength="80">
 <button class="main">Save</button>
+<button type="button" id="cancel">Back</button>
 </form>
 
-<div class="card" data-tab="home"><h2>Spending by account</h2><div id="byAccount"></div></div>
+<div class="card" data-tab="home"><h2>Money in each account</h2><div id="balances"></div></div>
 <div class="card" data-tab="home"><h2>Spending by category</h2><div id="byCategory"></div></div>
-<div class="card" data-tab="plans"><h2>Budgets this month</h2><div id="budgets"></div></div>
-<div class="card" data-tab="plans"><h2>Savings goals</h2><div id="goals"></div></div>
-<div class="card" data-tab="plans"><h2>Bills</h2><div id="bills"></div></div>
-<div class="card" data-tab="plans"><h2>Debts</h2><div id="debts"></div></div>
-<form class="card" id="planForm" data-tab="plans">
+<div class="card" data-tab="home"><h2>What it means 🧠</h2><div id="meaning"></div></div>
+<div class="card" data-tab="plans">
+<div id="noteList">
+<div class="head"><h2>My notes 📝</h2><button type="button" id="newNote" class="main small">✏️ New</button></div>
+<input id="noteSearch" type="search" placeholder="Search" aria-label="Search notes">
+<div id="notes"></div>
+<div class="soft" id="noteCount"></div>
+</div>
+<div id="noteView" hidden>
+<div class="bar2"><button type="button" id="noteBack">‹ Notes</button><span></span>
+<button type="button" data-cmd="undo" aria-label="Undo">↶</button><button type="button" data-cmd="redo" aria-label="Redo">↷</button>
+<button type="button" id="notePin" aria-label="Pin note">📌</button><button type="button" id="noteShare" aria-label="Share note">📤</button><button type="button" id="noteDelete" aria-label="Delete note">🗑️</button></div>
+<div class="soft" id="noteDate"></div>
+<div class="tools" id="styles" hidden>
+<button type="button" data-block="h1">Title</button><button type="button" data-block="h2">Heading</button><button type="button" data-block="div">Body</button>
+<button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-cmd="strikeThrough"><s>S</s></button>
+<button type="button" data-cmd="insertUnorderedList">• List</button><button type="button" data-cmd="insertOrderedList">1. List</button>
+</div>
+<div class="tools">
+<button type="button" id="aa" aria-label="Text style">Aa</button><button type="button" id="checklist" aria-label="Checklist">☑️</button><button type="button" id="table" aria-label="Table">▦</button><button type="button" id="photo" aria-label="Photo">📷</button><button type="button" id="draw" aria-label="Draw">✍️</button>
+</div>
+<input type="file" id="photoFile" accept="image/*" hidden>
+<div id="page" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note"></div>
+</div>
+</div>
+<div hidden>
+<div class="card"><h2>Budgets this month</h2><div id="budgets"></div></div>
+<div class="card"><h2>Savings goals</h2><div id="goals"></div></div>
+<div class="card"><h2>Bills</h2><div id="bills"></div></div>
+<div class="card"><h2>Debts</h2><div id="debts"></div></div>
+<form class="card" id="planForm">
 <h2>Add a budget, goal, bill or debt</h2>
 <select id="kind" aria-label="What to add"><option value="budget">Monthly budget</option><option value="goal">Savings goal</option><option value="bill">Bill</option><option value="owed">Someone owes me</option><option value="owe">I owe someone</option></select>
 <select id="budgetCat" aria-label="Budget category"></select>
 <input id="planName" placeholder="Name" maxlength="60">
-<input id="planAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="Amount (UGX)" required>
+<input id="planAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="Amount (UGX)" required>
 <label class="soft" id="dueLabel">Due date<input id="due" type="date"></label>
 <button class="main">Add</button>
 </form>
+</div>
+<div class="card" data-tab="records"><h2>Where the money went 🍩</h2><div class="soft">Money spent</div><div class="total" id="spentTotal"></div><div id="venn"></div></div>
 <div class="card" data-tab="records"><h2 id="recordsTitle">Records</h2><div id="list"></div></div>
 
 <div class="card" data-tab="settings">
@@ -169,11 +304,20 @@ nav button:active{transform:none}
 const $ = id => document.getElementById(id);
 const KEY = 'mymoney';
 let data = {theme:'peach', records:[],
-  plans:[], accounts:['Cash','MTN Mobile Money','Airtel Money','Bank 1','Bank 2'],
+  plans:[], accounts:['Cash','MTN Mobile Money','Airtel Money','Centenary Bank','Stanbic Bank','I&M Bank','Loan'],
   categories:['Food','Transport','Rent','Airtime & data','School fees','Family','Health','Shopping','Salary','Other']};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) data = s; } catch (e) {}
 data.plans = data.plans || [];
 data.theme = 'dark';
+tidy(data);
+
+function tidy(d){
+  d.records.forEach(r => { if (r.account === 'Bank 1') r.account = 'Centenary Bank'; });
+  const used = name => d.records.some(r => r.account === name);
+  d.accounts = [...new Set(d.accounts.map(a => a === 'Bank 1' ? 'Centenary Bank' : a))].filter(a => a !== 'Bank 2' || used(a));
+  d.removed = d.removed || [];
+  ['Centenary Bank','Stanbic Bank','I&M Bank','Loan'].forEach(a => { if (!d.accounts.includes(a) && !d.removed.includes(a)) d.accounts.push(a); });
+}
 
 function valid(d){
   return d && Array.isArray(d.records) && Array.isArray(d.accounts) && Array.isArray(d.categories)
@@ -204,6 +348,261 @@ function fill(select, items){
 }
 const sum = list => list.reduce((t,r) => t + r.amount, 0);
 
+const COLOURS = ['#ff7a9c','#ffc53d','#3fd6b4','#5ea8ff','#b18cff','#ff9e7a'];
+const LINES = {
+  sleepy: ['Zzz… no records yet. Feed me a number! 😴','I am so empty I can hear an echo 🕳️','Did money forget our address? 📭'],
+  happy: ['Look at you, being responsible! 😎','Your wallet says thank you. I am the wallet. Thank you. 🙏','Money in the bag. Literally. I am the bag. 👜'],
+  shocked: ['More went out than came in. I feel lighter… 🫠','Ouch! My stitches! 😵','Maybe one less rolex this week? 🌯','The money left without saying goodbye 👋']
+};
+let mood = 'sleepy', turn = 0;
+function face(){
+  const eyes = {sleepy:'M22 44h12M46 44h12', happy:'M22 46q6-9 12 0M46 46q6-9 12 0'}[mood];
+  $('eyes').innerHTML = eyes ? '<path d="' + eyes + '" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>'
+    : '<circle cx="28" cy="43" r="8" fill="#fff"/><circle cx="52" cy="43" r="8" fill="#fff"/><circle cx="28" cy="43" r="3"/><circle cx="52" cy="43" r="3"/>';
+  $('mouth').setAttribute('d', {sleepy:'M35 61h10', happy:'M28 56q12 14 24 0', shocked:'M34 62a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'}[mood]);
+  $('say').textContent = LINES[mood][turn % LINES[mood].length];
+}
+$('buddy').onclick = () => {
+  turn++; face();
+  const b = $('buddy'); b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
+};
+function burst(emoji){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 22; i++) {
+    const bit = el('span', emoji[i % emoji.length], 'fly');
+    document.body.append(bit);
+    const dx = (Math.random() - 0.5) * 360, dy = -120 - Math.random() * 260;
+    bit.animate([{transform:'translate(-50%,0) scale(.4)', opacity:1},
+      {transform:'translate(' + dx + 'px,' + dy + 'px) rotate(' + dx + 'deg) scale(1.2)', opacity:1, offset:.5},
+      {transform:'translate(' + dx * 1.3 + 'px,' + (dy + 420) + 'px) rotate(' + dx * 2 + 'deg)', opacity:0}],
+      {duration:1300 + Math.random() * 500, easing:'ease-out'}).onfinish = () => bit.remove();
+  }
+}
+let only = null, editing = null, full = false;
+const timeNow = () => kampala.format(new Date()).slice(0,5);
+function tappable(node, action){
+  node.classList.add('tap'); node.tabIndex = 0; node.setAttribute('role','button');
+  node.onclick = action;
+  node.onkeydown = e => { if (e.key === 'Enter') action(); };
+}
+function open_(field, value){
+  only = {field, value};
+  render(); show('records');
+  setTimeout(() => $('recordsTitle').scrollIntoView({behavior:'smooth', block:'start'}), 50);
+}
+const num = text => Number(String(text || '').replace(/[,\s]/g, ''));
+function commas(input){
+  const digits = input.value.replace(/\D/g, '').slice(0, 12);
+  input.value = digits ? Number(digits).toLocaleString('en-US') : '';
+}
+function spend(row, account, type){
+  const open = document.querySelector('.adder');
+  const same = open && open.previousElementSibling === row;
+  if (open) open.remove();
+  if (same) return;
+  const form = el('form', undefined, 'adder'), input = el('input'), add = el('button', 'Add', 'main');
+  input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'off';
+  input.placeholder = 'Amount (UGX)'; input.setAttribute('aria-label', (type === 'in' ? 'Money put in ' : 'Amount spent from ') + account);
+  input.oninput = () => commas(input);
+  form.append(input, add);
+  form.onsubmit = e => {
+    e.preventDefault();
+    const amount = num(input.value);
+    if (input.value === '') return input.focus();
+    const month = type === 'in' ? ($('addDate').value || today).slice(0,7) : $('month').value || today.slice(0,7);
+    const mine = r => r.type === type && r.account === account && r.date.startsWith(month);
+    const detailed = data.records.filter(r => mine(r) && (r.note || r.category !== 'Other')).length;
+    if (detailed && !confirm('This also removes ' + detailed + ' detailed record(s) for ' + account + ' this month. Continue?')) return;
+    data.records = data.records.filter(r => !mine(r));
+    const date = type === 'in' ? $('addDate').value || today : month === today.slice(0,7) ? today : month + '-01';
+    data.records.push({type, amount, account, category:'Other', date, time: timeNow(), note:''});
+    if (type === 'in') $('month').value = month;
+    save(); render(); burst(type === 'in' ? ['🤑','💰','🎉'] : ['💸','🪙','👋']);
+  };
+  row.after(form);
+  input.focus();
+}
+function meaning(month, inMonth, out, balance){
+  const box = $('meaning');
+  box.replaceChildren();
+  if (!inMonth.length) return box.append(el('div','Add what you spend and receive. I will tell you what it means.','soft'));
+  const spent = sum(out);
+  const [y,m] = month.split('-').map(Number), days = new Date(y, m, 0).getDate();
+  const current = month === today.slice(0,7), passed = current ? now.getDate() : days;
+  const line = (label, value) => { const row = el('div', undefined, 'stat'); row.append(el('span', label), el('b', value)); box.append(row); };
+  line('Spent per day', money(Math.round(spent / passed)));
+  const big = top1(out, 'category');
+  if (big) line('Most money goes to', big);
+  if (current && balance > 0) line('Safe to spend daily', money(Math.floor(balance / (days - passed + 1))));
+}
+function top1(list, field){
+  const t = {};
+  list.filter(r => r.amount > 0).forEach(r => t[r[field]] = (t[r[field]] || 0) + r.amount);
+  return Object.keys(t).sort((a,b) => t[b] - t[a])[0];
+}
+function edit(r){
+  editing = r; full = true; show('add');
+  for (const k of ['type','amount','account','category','date','note']) {
+    const field = $(k);
+    if (field.options && ![...field.options].some(o => o.value === r[k])) field.add(new Option(r[k], r[k]));
+    field.value = r[k] || '';
+    if (k === 'amount') commas(field);
+  }
+  $('form').querySelector('h2').textContent = 'Edit record';
+  $('form').querySelector('.main').textContent = 'Save changes';
+}
+function stopEditing(){
+  editing = null;
+  $('form').querySelector('h2').textContent = 'Quick add';
+  $('form').querySelector('.main').textContent = 'Save';
+  full = false;
+  $('amount').value = ''; $('note').value = ''; $('date').value = today;
+}
+$('cancel').onclick = () => { const back = editing ? 'records' : 'add'; stopEditing(); show(back); };
+
+const CIRCLE = [['Cash','#3fd68a'], ['MTN Mobile Money','#ffcc33'], ['Airtel Money','#ff5a5f'], ['Centenary Bank','#4f8cff'],
+  ['Stanbic Bank','#a77bff'], ['I&M Bank','#ff9333'], ['Loan','#ff6fc1']];
+function hold(row, name){
+  let timer, held = false, sx = 0, sy = 0;
+  const stop = () => clearTimeout(timer);
+  row.addEventListener('pointerdown', e => {
+    held = false; sx = e.clientX; sy = e.clientY;
+    timer = setTimeout(() => { held = true; menu(name); }, 500);
+  });
+  row.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(t => row.addEventListener(t, stop));
+  row.addEventListener('contextmenu', e => e.preventDefault());
+  row.addEventListener('click', e => { if (held) { held = false; e.stopImmediatePropagation(); } }, true);
+}
+let opened = 0;
+function menu(name){
+  opened = Date.now();
+  if (document.activeElement) document.activeElement.blur();
+  const box = $('menuBox'), close = () => $('menu').hidden = true;
+  const show_ = (...parts) => box.replaceChildren(el('h2', name), ...parts);
+  const forget = () => { if (!data.removed.includes(name)) data.removed.push(name); };
+  const done = () => { only = null; save(); render(); close(); };
+  const erase = button('🗑️ Delete', () => {
+    const count = data.records.filter(r => r.account === name).length;
+    const yes = button('Yes, delete', () => {
+      data.accounts = data.accounts.filter(a => a !== name);
+      data.records = data.records.filter(r => r.account !== name);
+      forget(); done();
+    });
+    yes.className = 'danger';
+    show_(el('div', 'Delete ' + name + (count ? ' and its ' + count + ' record(s)' : '') + '? This cannot be undone.'), yes, button('Cancel', close));
+  });
+  erase.className = 'danger';
+  const rename = button('✏️ Rename', () => {
+    const form = el('form'), input = el('input'), ok = el('button', 'Save', 'main');
+    input.value = name; input.maxLength = 30; input.setAttribute('aria-label', 'New name');
+    form.append(input, ok);
+    form.onsubmit = e => {
+      e.preventDefault();
+      const next = input.value.trim();
+      if (!next || data.accounts.some(a => a !== name && a.toLowerCase() === next.toLowerCase())) return input.focus();
+      if (next !== name) {
+        data.accounts[data.accounts.indexOf(name)] = next;
+        data.records.forEach(r => { if (r.account === name) r.account = next; });
+        data.removed = data.removed.filter(a => a !== next); forget();
+      }
+      done();
+    };
+    show_(form, button('Cancel', close));
+    input.focus();
+  });
+  show_(erase, rename, button('Cancel', close));
+  $('menu').hidden = false;
+}
+$('menu').onclick = e => { if (e.target === $('menu') && Date.now() - opened > 600) $('menu').hidden = true; };
+
+function colourOf(name){
+  const known = CIRCLE.find(c => c[0] === name);
+  return known ? known[1] : ['#3fd6d6','#c6e04a','#d08a5a','#9fb4c7','#e06ae0'][Math.max(0, data.accounts.indexOf(name)) % 5];
+}
+function dotRow(name, value){
+  const row = el('div', undefined, 'row'), label = el('span'), dot = el('i', undefined, 'dot');
+  dot.style.background = colourOf(name);
+  label.append(dot, name);
+  row.append(label, el('b', value === money(0) ? '–' : value));
+  hold(row, name);
+  return row;
+}
+function accounts(month){
+  const rows = $('rows'), balances = $('balances'), chosen = ($('addDate').value || today).slice(0,7);
+  rows.replaceChildren(); balances.replaceChildren();
+  data.accounts.forEach(name => {
+    const mine = data.records.filter(r => r.account === name);
+    const add = dotRow(name, money(sum(mine.filter(r => r.type === 'in' && r.date.startsWith(chosen)))));
+    tappable(add, () => spend(add, name, 'in'));
+    rows.append(add);
+    const upTo = mine.filter(r => r.date.slice(0,7) <= month);
+    const left = sum(upTo.filter(r => r.type === 'in')) - sum(upTo.filter(r => r.type === 'out'));
+    const row = dotRow(name, (left < 0 ? '- ' : '') + money(Math.abs(left)));
+    tappable(row, () => open_('account', name));
+    balances.append(row);
+  });
+}
+function venn(out){
+  const parts = data.accounts.map(name => ({name, colour: colourOf(name), value: sum(out.filter(r => r.account === name))}));
+  const total = sum(parts.map(p => ({amount: p.value})));
+  const cx = 140, cy = 122, r = 94;
+  const at = (f, d) => [cx + d * Math.sin(f * 2 * Math.PI), cy - d * Math.cos(f * 2 * Math.PI)];
+  const point = f => at(f, r).map(n => n.toFixed(2)).join(' ');
+  const text = (x, y, words, fill, size, anchor) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + fill
+    + '" font-size="' + size + '" font-weight="700" text-anchor="' + (anchor || 'middle') + '">' + words.replace('&', '&amp;').replace('<', '&lt;') + '</text>';
+  let from = 0, slices = '', labels = '';
+  const small = [];
+  parts.forEach(p => {
+    const share = total ? p.value / total : 1 / parts.length;
+    if (!share) {
+      if (total && out.some(x => x.account === p.name)) small.push({colour: p.colour, percent: '0%', mid: from});
+      return;
+    }
+    const to = from + share, mid = from + share / 2, look = 'fill="' + p.colour + '"' + (total ? '' : ' opacity=".35"');
+    slices += share > 0.999 ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" ' + look + '/>'
+      : '<path d="M' + cx + ' ' + cy + 'L' + point(from) + 'A' + r + ' ' + r + ' 0 ' + (share > 0.5 ? 1 : 0) + ' 1 ' + point(to) + 'Z" ' + look + '/>';
+    from = to;
+    if (!total) return;
+    const percent = share < 0.005 ? '<1%' : Math.round(share * 100) + '%';
+    if (share >= 0.09) {
+      const [x, y] = share > 0.999 ? [cx, cy] : at(mid, r * 0.62);
+      labels += text(x, y, p.name.split(' ')[0], '#160c07', 10) + text(x, y + 14, percent, '#160c07', 15);
+    } else small.push({colour: p.colour, percent, mid});
+  });
+  let top = 0, bottom = 240;
+  const tag = (side, y, percent, colour, points) => {
+    const x = cx + side * 108;
+    labels += '<polyline fill="none" stroke="' + colour + '" stroke-width="1.4" stroke-linejoin="round" points="'
+      + points.concat([[x - side * 3, y]]).map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ') + '"/>'
+      + text(x, y + 4, percent, colour, 12, side > 0 ? 'start' : 'end');
+    top = Math.min(top, y - 12); bottom = Math.max(bottom, y + 12);
+  };
+  [1, -1].forEach(side => [true, false].forEach(upper => {
+    const list = small.filter(q => (Math.sin(q.mid * 2 * Math.PI) >= 0 ? 1 : -1) === side
+      && (Math.cos(q.mid * 2 * Math.PI) >= 0) === upper);
+    list.forEach(q => q.y = at(q.mid, r + 14)[1]);
+    list.sort((a, b) => upper ? b.y - a.y : a.y - b.y);
+    list.forEach((q, i) => {
+      if (i) q.y = upper ? Math.min(q.y, list[i-1].y - 15) : Math.max(q.y, list[i-1].y + 15);
+      const out_ = Math.max(18, Math.min(94, Math.abs(at(q.mid, r + 14)[0] - cx)));
+      tag(side, q.y, q.percent, q.colour, [at(q.mid, r), [cx + side * out_, q.y]]);
+    });
+  }));
+  const box = $('venn');
+  box.innerHTML = '<svg viewBox="0 ' + top.toFixed(0) + ' 280 ' + (bottom - top).toFixed(0) + '" role="img" aria-label="Spending by account">' + slices + labels + '</svg>';
+  parts.forEach(p => {
+    const row = el('div', undefined, 'row'), name = el('span'), dot = el('i', undefined, 'dot');
+    dot.style.background = p.colour;
+    name.append(dot, p.name);
+    row.append(name, el('b', p.value ? money(p.value) : '–'));
+    tappable(row, () => spend(row, p.name, 'out'));
+    hold(row, p.name);
+    box.append(row);
+  });
+  box.append(el('div', 'Tap an account and type its new total.' + (total ? '' : ' The circle is waiting 🍽️'), 'soft'));
+}
+
 function chart(box, list, field){
   const totals = {};
   list.forEach(r => totals[r[field]] = (totals[r[field]] || 0) + r.amount);
@@ -213,8 +612,10 @@ function chart(box, list, field){
   rows.forEach(([name, value]) => {
     const row = el('div', undefined, 'row');
     row.append(el('span', name), el('b', money(value)));
+    tappable(row, () => open_(field, name));
     const bar = el('div', undefined, 'bar'), fillBar = el('i');
     fillBar.style.width = (value / rows[0][1] * 100) + '%';
+    fillBar.style.background = COLOURS[rows.findIndex(x => x[0] === name) % COLOURS.length];
     bar.append(fillBar);
     box.append(row, bar);
   });
@@ -236,22 +637,39 @@ function render(){
   const spent = sum(out);
   const before = sum(data.records.filter(r => r.type === 'out' && r.date.startsWith(prev)));
 
-  $('spent').textContent = money(spent);
-  $('compare').textContent = !before ? 'No spending recorded the month before.'
-    : money(Math.abs(spent-before)) + (spent > before ? ' more' : ' less') + ' than the month before';
-  $('received').textContent = 'Received: ' + money(sum(inMonth.filter(r => r.type === 'in')));
-  chart($('byAccount'), out, 'account');
+  const upTo = data.records.filter(r => r.date.slice(0,7) <= month);
+  const balance = sum(upTo.filter(r => r.type === 'in')) - sum(upTo.filter(r => r.type === 'out'));
+  const hasMoney = upTo.some(r => r.type === 'in');
+  $('leftLabel').textContent = hasMoney && balance < 0 ? 'Short by' : 'Money left';
+  $('spent').textContent = hasMoney ? money(Math.abs(balance)) : '+ Add money';
+  const added = sum(upTo.filter(r => r.type === 'in')), used = sum(upTo.filter(r => r.type === 'out'));
+  $('compare').textContent = hasMoney ? 'Added: ' + money(added) : 'Tap to enter the money you have. I will take off what you spend.';
+  $('received').textContent = hasMoney ? 'Spent: − ' + money(used) : '';
+  $('spent').style.fontSize = Math.min(2.2, 27 / $('spent').textContent.length).toFixed(2) + 'rem';
+  accounts(month);
   chart($('byCategory'), out, 'category');
 
   renderPlans(out);
+  renderNotes();
+  meaning(month, inMonth, out, hasMoney ? balance : null);
+  $('spentTotal').textContent = money(spent);
+  venn(out);
+  mood = !inMonth.length ? 'sleepy' : hasMoney && balance < 0 ? 'shocked' : 'happy';
+  face();
   $('recordsTitle').textContent = 'Records for ' + new Date(y, m-1).toLocaleString('en', {month:'long', year:'numeric'});
   const list = $('list');
   list.replaceChildren();
-  if (!inMonth.length) list.append(el('div','No records yet. Tap Add to make one.','soft'));
-  [...inMonth].sort((a,b) => b.date.localeCompare(a.date)).forEach(r => {
+  const shown = only ? inMonth.filter(r => r[only.field] === only.value && r.type === 'out') : inMonth;
+  if (only) {
+    $('recordsTitle').textContent = only.value + ': ' + money(sum(shown));
+    list.append(button('Show all records', () => { only = null; render(); }));
+    if (!shown.length) list.append(el('div','Nothing spent here this month.','soft'));
+  }
+  if (!inMonth.length && !only) list.append(el('div','Nothing here. Not even a sambusa 🥟 Tap Add.','soft'));
+  [...shown].sort((a,b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || ''))).forEach(r => {
     const item = el('div', undefined, 'item'), info = el('div');
     info.append(el('b', (r.type === 'in' ? '+ ' : '- ') + money(r.amount)),
-      el('div', [r.date, r.category, r.account, r.note].filter(Boolean).join(' · '), 'soft'));
+      el('div', [r.date + (r.time ? ' ' + r.time : ''), r.type === 'in' && r.category === 'Other' ? 'Money added' : r.category, r.account, r.note].filter(Boolean).join(' · '), 'soft'));
     const del = el('button','✕');
     del.type = 'button';
     del.setAttribute('aria-label','Delete record');
@@ -259,6 +677,7 @@ function render(){
       if (!confirm('Delete this record?')) return;
       data.records.splice(data.records.indexOf(r), 1); save(); render();
     };
+    tappable(info, () => edit(r));
     item.append(info, del);
     list.append(item);
   });
@@ -276,6 +695,128 @@ function progress(part){
   inner.style.width = Math.min(100, part * 100) + '%';
   bar.append(inner); return bar;
 }
+const KEEP = ['DIV','P','BR','H1','H2','B','STRONG','I','EM','U','S','STRIKE','UL','OL','LI','TABLE','TBODY','TR','TD','IMG','SPAN'];
+function clean(html){
+  const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+  [...doc.body.querySelectorAll('*')].forEach(n => {
+    if (!KEEP.includes(n.tagName)) return n.replaceWith(...(/^(SCRIPT|STYLE)$/.test(n.tagName) ? [] : n.childNodes));
+    [...n.attributes].forEach(a => {
+      const ok = (a.name === 'class' && /^(check|done)$/.test(a.value)) || (n.tagName === 'IMG' && a.name === 'src' && a.value.startsWith('data:image/'));
+      if (!ok) n.removeAttribute(a.name);
+    });
+  });
+  return doc.body.innerHTML;
+}
+let openNote = null;
+function pages(){
+  if (!Array.isArray(data.pages)) {
+    data.pages = data.notes ? [{id: Date.now(), updated: Date.now(), html: data.notes.split('\n').map(t => { const d = el('div', t); if (!t) d.append(el('br')); return d.outerHTML; }).join('')}] : [];
+    delete data.notes;
+  }
+  return data.pages;
+}
+function linesOf(html){
+  const doc = new DOMParser().parseFromString(clean(html).replace(/<\/(div|p|h1|h2|li|tr)>|<br>/g, '$&\n').replace(/<\/td>/g, '$& '), 'text/html');
+  return doc.body.textContent.split('\n').map(t => t.trim()).filter(Boolean);
+}
+const stamp = time => new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Kampala', day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(time);
+function renderNotes(){
+  const all = pages(), query = $('noteSearch').value.trim().toLowerCase();
+  if (openNote && !all.includes(openNote)) openNote = null;
+  $('noteList').hidden = !!openNote; $('noteView').hidden = !openNote;
+  const box = $('notes');
+  box.replaceChildren();
+  [...all].sort((a,b) => (!!b.pinned - !!a.pinned) || b.updated - a.updated).forEach(n => {
+    const lines = linesOf(n.html);
+    if (query && !lines.join(' ').toLowerCase().includes(query)) return;
+    const item = button('', () => open_note(n));
+    item.className = 'note';
+    item.append(el('b', (n.pinned ? '📌 ' : '') + (lines[0] || 'New note')), el('span', stamp(n.updated) + '  ' + (lines[1] || '')));
+    box.append(item);
+  });
+  $('noteCount').textContent = all.length + (all.length === 1 ? ' note' : ' notes');
+}
+function open_note(n){
+  openNote = n;
+  $('page').innerHTML = clean(n.html);
+  $('noteDate').textContent = stamp(n.updated);
+  $('noteDelete').textContent = '🗑️';
+  renderNotes();
+}
+function keep(){
+  if (!openNote) return;
+  openNote.html = $('page').innerHTML; openNote.updated = Date.now();
+  try { save(); $('noteDate').textContent = stamp(openNote.updated); }
+  catch (e) { $('noteDate').textContent = 'Storage is full. Remove a photo to keep saving.'; }
+}
+function run(command, value){ $('page').focus(); document.execCommand(command, false, value); keep(); }
+function insert(html){ run('insertHTML', html + '<div><br></div>'); }
+function picture(source, width, height){
+  const scale = Math.min(1, 900 / Math.max(width, height));
+  const c = el('canvas'); c.width = width * scale; c.height = height * scale;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(source, 0, 0, c.width, c.height);
+  insert('<img src="' + c.toDataURL('image/jpeg', 0.7) + '">');
+}
+function setUpNotes(){
+  document.querySelectorAll('#noteView button').forEach(b => b.addEventListener('pointerdown', e => e.preventDefault()));
+  document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => run(b.dataset.cmd));
+  document.querySelectorAll('[data-block]').forEach(b => b.onclick = () => run('formatBlock', b.dataset.block));
+  $('aa').onclick = () => $('styles').hidden = !$('styles').hidden;
+  $('page').oninput = keep;
+  $('page').onclick = e => {
+    const li = e.target.closest('ul.check li');
+    if (li && e.clientX - li.getBoundingClientRect().left < 30) { li.classList.toggle('done'); keep(); }
+  };
+  $('checklist').onclick = () => {
+    $('page').focus();
+    const list = () => { let n = getSelection().anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement); return n && $('page').contains(n) ? n.closest('ul') : null; };
+    if (!list()) document.execCommand('insertUnorderedList');
+    const ul = list();
+    if (ul) ul.classList.toggle('check');
+    keep();
+  };
+  $('table').onclick = () => insert('<table><tbody><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr></tbody></table>');
+  $('photo').onclick = () => $('photoFile').click();
+  $('photoFile').onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { picture(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); };
+    img.src = url; e.target.value = '';
+  };
+  const canvas = $('canvas'), g = canvas.getContext('2d');
+  let ink = '#111111', drawing = false, drawn = false;
+  const blank = () => { canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; drawn = false; };
+  const spot = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  $('draw').onclick = () => { document.activeElement.blur(); $('pad').hidden = false; blank(); };
+  canvas.onpointerdown = e => { drawing = true; canvas.setPointerCapture(e.pointerId); g.strokeStyle = ink; g.lineWidth = 3; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(...spot(e)); };
+  canvas.onpointermove = e => { if (drawing) { g.lineTo(...spot(e)); g.stroke(); drawn = true; } };
+  canvas.onpointerup = canvas.onpointercancel = () => drawing = false;
+  document.querySelectorAll('[data-ink]').forEach(b => b.onclick = () => ink = b.dataset.ink);
+  $('padClear').onclick = blank;
+  $('padCancel').onclick = () => $('pad').hidden = true;
+  $('padDone').onclick = () => { $('pad').hidden = true; if (drawn) picture(canvas, canvas.width, canvas.height); };
+  $('newNote').onclick = () => { const n = {id: Date.now(), updated: Date.now(), html: ''}; pages().push(n); save(); open_note(n); $('page').focus(); };
+  $('noteBack').onclick = () => {
+    if (openNote && !linesOf(openNote.html).length && !/<(img|table)/.test(openNote.html)) data.pages.splice(data.pages.indexOf(openNote), 1);
+    openNote = null; save(); renderNotes();
+  };
+  $('noteSearch').oninput = renderNotes;
+  $('notePin').onclick = () => { openNote.pinned = !openNote.pinned; save(); $('noteDate').textContent = openNote.pinned ? 'Pinned to the top' : 'Unpinned'; };
+  $('noteShare').onclick = () => {
+    const text = linesOf(openNote.html).join('\n');
+    if (navigator.share) navigator.share({text}).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => $('noteDate').textContent = 'Copied');
+  };
+  $('noteDelete').onclick = () => {
+    if ($('noteDelete').textContent === '🗑️') {
+      $('noteDelete').textContent = 'Delete?';
+      return setTimeout(() => $('noteDelete').textContent = '🗑️', 3000);
+    }
+    data.pages.splice(data.pages.indexOf(openNote), 1); openNote = null; save(); renderNotes();
+  };
+}
+
 function renderPlans(out){
   fill($('budgetCat'), data.categories);
   const boxes = {budget:$('budgets'), goal:$('goals'), bill:$('bills'), debt:$('debts')};
@@ -292,7 +833,7 @@ function renderPlans(out){
     } else if (x.kind === 'goal') {
       info.append(el('b', x.name), el('div', money(x.saved || 0) + ' of ' + money(x.amount), 'soft'), progress((x.saved || 0) / x.amount));
       item.append(button('+', () => {
-        const n = Number(prompt('How much did you save? (UGX)'));
+        const n = num(prompt('How much did you save? (UGX)'));
         if (n > 0) { x.saved = (x.saved || 0) + n; save(); render(); }
       }));
     } else if (x.kind === 'bill') {
@@ -329,11 +870,13 @@ function planFields(){
   $('dueLabel').hidden = k === 'budget' || k === 'goal';
   $('due').required = k === 'bill';
 }
+$('amount').oninput = () => commas($('amount'));
+$('planAmount').oninput = () => commas($('planAmount'));
 $('kind').onchange = planFields;
 planFields();
 $('planForm').onsubmit = e => {
   e.preventDefault();
-  const kind = $('kind').value, amount = Number($('planAmount').value);
+  const kind = $('kind').value, amount = num($('planAmount').value);
   const name = kind === 'budget' ? $('budgetCat').value : $('planName').value.trim();
   if (!name || !(amount > 0)) return;
   if (kind === 'budget') data.plans = data.plans.filter(x => !(x.kind === 'budget' && x.name === name));
@@ -356,7 +899,7 @@ function faceLabels(){
   $('face').textContent = on ? 'Turn off Face ID' : 'Turn on Face ID';
 }
 function lock(on){
-  $('lock').hidden = !on; $('scroll').hidden = on; $('code').value = '';
+  $('lock').hidden = !on; $('scroll').hidden = on; if (on) { $('menu').hidden = true; $('pad').hidden = true; } $('code').value = '';
   document.querySelector('nav').hidden = on;
   faceLabels();
 }
@@ -432,10 +975,13 @@ if (stored()) lock(true);
 
 $('form').onsubmit = e => {
   e.preventDefault();
-  const amount = Number($('amount').value);
+  const amount = num($('amount').value);
   if (!(amount > 0)) return;
-  data.records.push({type:$('type').value, amount, account:$('account').value,
-    category:$('category').value, date:$('date').value, note:$('note').value.trim()});
+  const at_ = editing ? data.records.indexOf(editing) : -1;
+  if (at_ < 0) burst($('type').value === 'in' ? ['🤑','💰','🎉'] : ['💸','🪙','👋']);
+  data.records.splice(at_ < 0 ? data.records.length : at_, at_ < 0 ? 0 : 1, {type:$('type').value, amount, account:$('account').value,
+    category:$('category').value, date:$('date').value, time: at_ >= 0 ? editing.time : timeNow(), note:$('note').value.trim()});
+  if (at_ >= 0) { save(); $('month').value = $('date').value.slice(0,7); stopEditing(); render(); show('records'); return; }
   save();
   $('month').value = $('date').value.slice(0,7);
   $('amount').value = ''; $('note').value = '';
@@ -498,11 +1044,12 @@ function show(name){
   tabs.forEach(b => {
     if (b.dataset.go === name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
   });
+  if (name === 'add') { $('form').hidden = !full; $('addRows').hidden = full; }
   $('liquid').dataset.page = name;
   $('scroll').scrollTop = 0;
   slide(tabs.findIndex(b => b.dataset.go === name));
 }
-const choose = i => show(tabs[i].dataset.go);
+const choose = i => { if (editing || full) stopEditing(); if (only) { only = null; render(); } show(tabs[i].dataset.go); };
 const at = e => {
   const r = bar.getBoundingClientRect(), width = (r.width - 8) / tabs.length;
   return Math.max(0, Math.min(tabs.length - 1, (e.clientX - r.left - 4) / width - 0.5));
@@ -515,10 +1062,23 @@ bar.onpointercancel = () => {
 };
 tabs.forEach((b, i) => b.onclick = () => choose(i));
 show('home');
+tappable($('spent'), () => { stopEditing(); show('add'); });
+$('addDate').value = today;
+$('addDate').onchange = render;
+$('details').onclick = () => { full = true; show('add'); };
+$('moreAccount').onclick = () => { $('newAccount').hidden = !$('newAccount').hidden; if (!$('newAccount').hidden) $('newName').focus(); };
+setUpNotes();
+$('newAccount').onsubmit = e => {
+  e.preventDefault();
+  const name = $('newName').value.trim();
+  if (!name || data.accounts.some(a => a.toLowerCase() === name.toLowerCase())) return $('newName').focus();
+  data.accounts.push(name); data.removed = data.removed.filter(a => a !== name); save(); render();
+  $('newName').value = ''; $('newAccount').hidden = true;
+};
 $('theme').onchange = () => { data.theme = $('theme').value; save(); render(); };
 function addTo(list, question){
   const name = (prompt(question) || '').trim();
-  if (name && !list.includes(name)) { list.push(name); save(); render(); }
+  if (name && !list.includes(name)) { list.push(name); if (list === data.accounts) data.removed = data.removed.filter(a => a !== name); save(); render(); }
 }
 $('addAccount').onclick = () => addTo(data.accounts, 'Name of the bank or account?');
 $('addCategory').onclick = () => addTo(data.categories, 'Name of the category?');
@@ -532,10 +1092,35 @@ $('restore').onchange = async e => {
   try {
     const d = JSON.parse(await e.target.files[0].text());
     if (!valid(d)) throw 0;
-    if (confirm('Replace current records with this backup?')) { data = d; data.plans = data.plans || []; save(); render(); }
+    if (confirm('Replace current records with this backup?')) { data = d; data.plans = data.plans || []; tidy(data); save(); render(); }
   } catch (err) { alert('That is not a valid backup file.'); }
   e.target.value = '';
 };
+const DOTS = ['01110 10001 10011 10101 11001 10001 01110','00100 01100 00100 00100 00100 00100 01110','01110 10001 00001 00010 00100 01000 11111',
+  '11110 00001 00001 01110 00001 00001 11110','00010 00110 01010 10010 11111 00010 00010','11111 10000 11110 00001 00001 10001 01110',
+  '00110 01000 10000 11110 10001 10001 01110','11111 00001 00010 00100 01000 01000 01000','01110 10001 10001 01110 10001 10001 01110',
+  '01110 10001 10001 01111 00001 00010 01100'];
+const kampala = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Kampala', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'});
+let shownTime = '';
+function clock(){
+  const time = kampala.format(new Date());
+  if (time === shownTime) return;
+  shownTime = time;
+  let column = 0, dots = '';
+  const dot = (x, y, cls) => dots += '<circle cx="' + (x + .5) + '" cy="' + (y + .5) + '" r=".44"' + (cls ? ' class="' + cls + '"' : '') + '/>';
+  for (const ch of time) {
+    if (ch === ':') { dot(column, 2, 'colon'); dot(column, 4, 'colon'); column += 2; continue; }
+    DOTS[ch].split(' ').forEach((line, y) => [...line].forEach((on, x) => { if (on === '1') dot(column + x, y); }));
+    column += 6;
+  }
+  $('clock').setAttribute('viewBox', '0 0 ' + (column - 1) + ' 7');
+  $('clock').setAttribute('aria-label', 'Time in Uganda ' + time);
+  $('clock').innerHTML = dots;
+}
+clock();
+function beat(){ clock(); setTimeout(beat, 1000 - Date.now() % 1000 + 5); }
+beat();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) clock(); });
 render();
 </script>
 </body>
