@@ -114,12 +114,12 @@ nav button:active{transform:none}
 #liquid b{background:#ff9e7a}
 #liquid b+b{background:#3fd6b4}
 h1::after{content:" 💸"}
-#splash{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-content:center;justify-items:center;gap:18px;animation:leave .4s ease-in 1.6s forwards}
-#splash .logo{width:128px;height:128px;border-radius:30px;box-shadow:0 0 60px rgba(242,193,78,.45);animation:drop .7s cubic-bezier(.2,1.6,.4,1) both}
-#splash b{color:#ffeee5;font-size:1.8rem;letter-spacing:.18em;animation:rise .6s .3s both}
+#splash{position:fixed;inset:0;z-index:30;background:#000;display:grid;place-content:center;justify-items:center;gap:18px;animation:leave .2s ease-in .5s forwards}
+#splash .logo{width:128px;height:128px;border-radius:30px;box-shadow:0 0 60px rgba(242,193,78,.45);animation:drop .3s cubic-bezier(.2,1.6,.4,1) both}
+#splash b{color:#ffeee5;font-size:1.8rem;letter-spacing:.18em}
 @keyframes drop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
 #splash .eyes{transform-box:fill-box;transform-origin:center}
-#splash .eyes{animation:blink .3s .85s ease-in-out}
+#splash .eyes{animation:blink .25s .2s ease-in-out}
 @keyframes blink{50%{transform:scaleY(.1)}}
 @keyframes leave{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
@@ -184,6 +184,20 @@ html{font-size:112.5%;-webkit-text-size-adjust:100%}
 #menuBox{width:100%;max-width:460px;margin:0 auto;background:var(--card);text-align:center}
 #menuBox button{width:100%;margin:8px 0 0}
 #menuBox .danger{color:#ff5a5f;font-weight:700}
+#liquid i{filter:none;border-radius:50%;width:110vmax;height:110vmax;background:radial-gradient(closest-side,#ff7a9c,transparent);animation-name:drift;will-change:transform}
+#liquid i:last-of-type{background:radial-gradient(closest-side,#7c6bff,transparent)}
+#liquid b{will-change:transform}
+@keyframes drift{50%{transform:translate(8vmax,6vmax)}100%{transform:translate(-4vmax,10vmax)}}
+.card,nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--card) 86%,transparent)}
+nav{background:color-mix(in srgb,var(--card) 95%,transparent)}
+#history details{border-top:1px solid var(--line);padding:10px 0}
+#history summary{display:flex;justify-content:space-between;gap:8px;font-weight:700;cursor:pointer;list-style:none}
+#history summary::-webkit-details-marker{display:none}
+#history summary span::before{content:"▸ "}
+#history details[open] summary span::before{content:"▾ "}
+.day{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-weight:700;font-size:.85rem;border-bottom:1px solid var(--line)}
+.entry{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;padding:3px 0;color:var(--soft)}
+.day b,.entry b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -235,7 +249,7 @@ html{font-size:112.5%;-webkit-text-size-adjust:100%}
 <button type="button" id="cancel">Back</button>
 </form>
 
-<div class="card" data-tab="home"><h2>Money in each account</h2><div id="balances"></div></div>
+<div class="card" data-tab="home"><h2>Money in each account</h2><div id="balances"></div><div class="soft">Tap an account to type the money in it now.</div></div>
 <div class="card" data-tab="home"><h2>Spending by category</h2><div id="byCategory"></div></div>
 <div class="card" data-tab="home"><h2>What it means 🧠</h2><div id="meaning"></div></div>
 <div class="card" data-tab="plans">
@@ -279,6 +293,7 @@ html{font-size:112.5%;-webkit-text-size-adjust:100%}
 </div>
 <div class="card" data-tab="records"><h2>Where the money went 🍩</h2><div class="soft">Money spent</div><div class="total" id="spentTotal"></div><div id="venn"></div></div>
 <div class="card" data-tab="records"><h2 id="recordsTitle">Records</h2><div id="list"></div></div>
+<div class="card" data-tab="records"><h2>Past months 🗂️</h2><div id="history"></div></div>
 
 <div class="card" data-tab="settings">
 <h2>Settings</h2>
@@ -304,7 +319,7 @@ html{font-size:112.5%;-webkit-text-size-adjust:100%}
 const $ = id => document.getElementById(id);
 const KEY = 'mymoney';
 let data = {theme:'peach', records:[],
-  plans:[], accounts:['Cash','MTN Mobile Money','Airtel Money','Centenary Bank','Stanbic Bank','I&M Bank','Loan'],
+  plans:[], accounts:['Cash','MTN Mobile Money','Airtel Money','Centenary Bank','Stanbic Bank','I&M Bank','Loan','Other'],
   categories:['Food','Transport','Rent','Airtime & data','School fees','Family','Health','Shopping','Salary','Other']};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) data = s; } catch (e) {}
 data.plans = data.plans || [];
@@ -316,7 +331,8 @@ function tidy(d){
   const used = name => d.records.some(r => r.account === name);
   d.accounts = [...new Set(d.accounts.map(a => a === 'Bank 1' ? 'Centenary Bank' : a))].filter(a => a !== 'Bank 2' || used(a));
   d.removed = d.removed || [];
-  ['Centenary Bank','Stanbic Bank','I&M Bank','Loan'].forEach(a => { if (!d.accounts.includes(a) && !d.removed.includes(a)) d.accounts.push(a); });
+  d.start = d.start || {};
+  ['Centenary Bank','Stanbic Bank','I&M Bank','Loan','Other'].forEach(a => { if (!d.accounts.includes(a) && !d.removed.includes(a)) d.accounts.push(a); });
 }
 
 function valid(d){
@@ -396,6 +412,7 @@ function commas(input){
   input.value = digits ? Number(digits).toLocaleString('en-US') : '';
 }
 function spend(row, account, type){
+  if (closed(type === 'in' ? ($('addDate').value || today).slice(0,7) : $('month').value || today.slice(0,7))) return closedNote(row);
   const open = document.querySelector('.adder');
   const same = open && open.previousElementSibling === row;
   if (open) open.remove();
@@ -432,7 +449,9 @@ function meaning(month, inMonth, out, balance){
   const line = (label, value) => { const row = el('div', undefined, 'stat'); row.append(el('span', label), el('b', value)); box.append(row); };
   line('Spent per day', money(Math.round(spent / passed)));
   const big = top1(out, 'category');
-  if (big) line('Most money goes to', big);
+  if (big && big !== 'Other') line('Most money goes to', big);
+  const from = top1(out, 'account');
+  if (from) line('Most money leaves', from);
   if (current && balance > 0) line('Safe to spend daily', money(Math.floor(balance / (days - passed + 1))));
 }
 function top1(list, field){
@@ -461,7 +480,7 @@ function stopEditing(){
 $('cancel').onclick = () => { const back = editing ? 'records' : 'add'; stopEditing(); show(back); };
 
 const CIRCLE = [['Cash','#3fd68a'], ['MTN Mobile Money','#ffcc33'], ['Airtel Money','#ff5a5f'], ['Centenary Bank','#4f8cff'],
-  ['Stanbic Bank','#a77bff'], ['I&M Bank','#ff9333'], ['Loan','#ff6fc1']];
+  ['Stanbic Bank','#a77bff'], ['I&M Bank','#ff9333'], ['Loan','#ff6fc1'], ['Other','#9fb4c7']];
 function hold(row, name){
   let timer, held = false, sx = 0, sy = 0;
   const stop = () => clearTimeout(timer);
@@ -483,10 +502,11 @@ function menu(name){
   const forget = () => { if (!data.removed.includes(name)) data.removed.push(name); };
   const done = () => { only = null; save(); render(); close(); };
   const erase = button('🗑️ Delete', () => {
-    const count = data.records.filter(r => r.account === name).length;
+    const count = data.records.filter(r => r.account === name && !closed(r.date.slice(0,7))).length;
     const yes = button('Yes, delete', () => {
       data.accounts = data.accounts.filter(a => a !== name);
-      data.records = data.records.filter(r => r.account !== name);
+      data.records = data.records.filter(r => r.account !== name || closed(r.date.slice(0,7)));
+      delete data.start[name];
       forget(); done();
     });
     yes.className = 'danger';
@@ -504,6 +524,7 @@ function menu(name){
       if (next !== name) {
         data.accounts[data.accounts.indexOf(name)] = next;
         data.records.forEach(r => { if (r.account === name) r.account = next; });
+        if (name in data.start) { data.start[next] = data.start[name]; delete data.start[name]; }
         data.removed = data.removed.filter(a => a !== next); forget();
       }
       done();
@@ -516,6 +537,60 @@ function menu(name){
 }
 $('menu').onclick = e => { if (e.target === $('menu') && Date.now() - opened > 600) $('menu').hidden = true; };
 
+function hold_money(row, name, net){
+  if (closed($('month').value || today.slice(0,7))) return closedNote(row);
+  const open = document.querySelector('.adder:not(#newAccount)');
+  const same = open && open.previousElementSibling === row;
+  if (open) open.remove();
+  if (same) return;
+  const form = el('form', undefined, 'adder'), input = el('input'), ok = el('button', 'Save', 'main');
+  input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'off';
+  input.placeholder = 'Money in it now'; input.setAttribute('aria-label', 'Money now in ' + name);
+  input.oninput = () => commas(input);
+  form.append(input, ok);
+  form.onsubmit = e => {
+    e.preventDefault();
+    if (input.value === '') return input.focus();
+    data.start[name] = num(input.value) - net;
+    save(); render();
+  };
+  row.after(form);
+  input.focus();
+}
+const closed = month => month < today.slice(0,7);
+function closedNote(row){
+  const open = document.querySelector('.adder:not(#newAccount)');
+  if (open) open.remove();
+  row.after(el('div', 'This month is finished. You can view it, not change it.', 'soft adder'));
+}
+function history_(){
+  const box = $('history'), open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.month));
+  box.replaceChildren();
+  const months = [...new Set(data.records.map(r => r.date.slice(0,7)))].filter(closed).sort().reverse();
+  if (!months.length) return box.append(el('div', 'When a month ends it is kept here.', 'soft'));
+  months.forEach(month => {
+    const records = data.records.filter(r => r.date.startsWith(month)), block = el('details'), title = el('summary');
+    block.dataset.month = month; block.open = open.has(month);
+    const label = new Intl.DateTimeFormat('en-GB', {month:'long', year:'numeric'}).format(new Date(month + '-15T12:00:00'));
+    title.append(el('span', label), el('b', money(sum(records.filter(r => r.type === 'out')))));
+    block.append(title);
+    const received = sum(records.filter(r => r.type === 'in'));
+    if (received) block.append(el('div', 'Received: ' + money(received), 'soft'));
+    [...new Set(records.map(r => r.date))].sort().forEach(date => {
+      const that = records.filter(r => r.date === date).sort((a,b) => (a.time || '').localeCompare(b.time || ''));
+      const head = el('div', undefined, 'day');
+      head.append(el('span', date), el('b', 'Spent ' + money(sum(that.filter(r => r.type === 'out')))));
+      block.append(head);
+      that.forEach(r => {
+        const line = el('div', undefined, 'entry');
+        line.append(el('span', [r.time, r.account, r.category === 'Other' ? '' : r.category, r.note].filter(Boolean).join(' · ')),
+          el('b', (r.type === 'in' ? '+ ' : '- ') + money(r.amount)));
+        block.append(line);
+      });
+    });
+    box.append(block);
+  });
+}
 function colourOf(name){
   const known = CIRCLE.find(c => c[0] === name);
   return known ? known[1] : ['#3fd6d6','#c6e04a','#d08a5a','#9fb4c7','#e06ae0'][Math.max(0, data.accounts.indexOf(name)) % 5];
@@ -537,9 +612,10 @@ function accounts(month){
     tappable(add, () => spend(add, name, 'in'));
     rows.append(add);
     const upTo = mine.filter(r => r.date.slice(0,7) <= month);
-    const left = sum(upTo.filter(r => r.type === 'in')) - sum(upTo.filter(r => r.type === 'out'));
+    const net = sum(upTo.filter(r => r.type === 'in')) - sum(upTo.filter(r => r.type === 'out'));
+    const left = (data.start[name] || 0) + net;
     const row = dotRow(name, (left < 0 ? '- ' : '') + money(Math.abs(left)));
-    tappable(row, () => open_('account', name));
+    tappable(row, () => hold_money(row, name, net));
     balances.append(row);
   });
 }
@@ -637,13 +713,14 @@ function render(){
   const spent = sum(out);
   const before = sum(data.records.filter(r => r.type === 'out' && r.date.startsWith(prev)));
 
-  const upTo = data.records.filter(r => r.date.slice(0,7) <= month);
-  const balance = sum(upTo.filter(r => r.type === 'in')) - sum(upTo.filter(r => r.type === 'out'));
-  const hasMoney = upTo.some(r => r.type === 'in');
+  const upTo = data.records.filter(r => r.date.slice(0,7) <= month && data.accounts.includes(r.account));
+  const opening = data.accounts.reduce((t, a) => t + (data.start[a] || 0), 0);
+  const balance = opening + sum(upTo.filter(r => r.type === 'in')) - sum(upTo.filter(r => r.type === 'out'));
+  const hasMoney = upTo.some(r => r.type === 'in') || data.accounts.some(a => a in data.start);
   $('leftLabel').textContent = hasMoney && balance < 0 ? 'Short by' : 'Money left';
-  $('spent').textContent = hasMoney ? money(Math.abs(balance)) : '+ Add money';
-  const added = sum(upTo.filter(r => r.type === 'in')), used = sum(upTo.filter(r => r.type === 'out'));
-  $('compare').textContent = hasMoney ? 'Added: ' + money(added) : 'Tap to enter the money you have. I will take off what you spend.';
+  $('spent').textContent = hasMoney ? money(Math.abs(balance)) : money(0);
+  const added = opening + sum(upTo.filter(r => r.type === 'in')), used = sum(upTo.filter(r => r.type === 'out'));
+  $('compare').textContent = hasMoney ? 'All your accounts added together.' : 'Tap an account below and type the money in it.';
   $('received').textContent = hasMoney ? 'Spent: − ' + money(used) : '';
   $('spent').style.fontSize = Math.min(2.2, 27 / $('spent').textContent.length).toFixed(2) + 'rem';
   accounts(month);
@@ -651,6 +728,7 @@ function render(){
 
   renderPlans(out);
   renderNotes();
+  history_();
   meaning(month, inMonth, out, hasMoney ? balance : null);
   $('spentTotal').textContent = money(spent);
   venn(out);
@@ -677,8 +755,8 @@ function render(){
       if (!confirm('Delete this record?')) return;
       data.records.splice(data.records.indexOf(r), 1); save(); render();
     };
-    tappable(info, () => edit(r));
-    item.append(info, del);
+    if (closed(r.date.slice(0,7))) item.append(info);
+    else { tappable(info, () => edit(r)); item.append(info, del); }
     list.append(item);
   });
 }
@@ -977,6 +1055,11 @@ $('form').onsubmit = e => {
   e.preventDefault();
   const amount = num($('amount').value);
   if (!(amount > 0)) return;
+  if (closed($('date').value.slice(0,7))) {
+    const b = $('form').querySelector('.main'), was = b.textContent;
+    b.textContent = 'That month is finished';
+    return setTimeout(() => b.textContent = was, 2000);
+  }
   const at_ = editing ? data.records.indexOf(editing) : -1;
   if (at_ < 0) burst($('type').value === 'in' ? ['🤑','💰','🎉'] : ['💸','🪙','👋']);
   data.records.splice(at_ < 0 ? data.records.length : at_, at_ < 0 ? 0 : 1, {type:$('type').value, amount, account:$('account').value,
@@ -1062,8 +1145,9 @@ bar.onpointercancel = () => {
 };
 tabs.forEach((b, i) => b.onclick = () => choose(i));
 show('home');
-tappable($('spent'), () => { stopEditing(); show('add'); });
+tappable($('spent'), () => { $('balances').scrollIntoView({behavior:'smooth', block:'center'}); });
 $('addDate').value = today;
+$('addDate').min = $('date').min = today.slice(0,7) + '-01';
 $('addDate').onchange = render;
 $('details').onclick = () => { full = true; show('add'); };
 $('moreAccount').onclick = () => { $('newAccount').hidden = !$('newAccount').hidden; if (!$('newAccount').hidden) $('newName').focus(); };
@@ -1120,7 +1204,11 @@ function clock(){
 clock();
 function beat(){ clock(); setTimeout(beat, 1000 - Date.now() % 1000 + 5); }
 beat();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) clock(); });
+const startedOn = new Date().toDateString();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (new Date().toDateString() !== startedOn) location.reload(); else clock();
+});
 render();
 </script>
 </body>
