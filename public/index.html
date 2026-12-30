@@ -195,17 +195,33 @@ nav{background:color-mix(in srgb,var(--card) 95%,transparent)}
 #history summary::-webkit-details-marker{display:none}
 #history summary span::before{content:"▸ "}
 #history details[open] summary span::before{content:"▾ "}
+.daypick{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.daypick button{width:auto;margin:0;padding:8px 16px}
+.daypick button:disabled{opacity:.35}
+.daypick input{margin:0;flex:1;min-width:0;-webkit-appearance:none;appearance:none}
+#dayView h3{margin:14px 0 2px;font-size:.9rem}
+#dayView .stat b,#dayView .entry b{margin-left:auto;text-align:right}
 .day{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-weight:700;font-size:.85rem;border-bottom:1px solid var(--line)}
 .entry{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;padding:3px 0;color:var(--soft)}
 .day b,.entry b{white-space:nowrap}
+#pick{position:relative;display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin-right:6px}
+#pick svg{width:.6em;height:1em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+#currency{position:absolute;inset:-8px;width:calc(100% + 16px)!important;height:calc(100% + 16px);margin:0!important;padding:0!important;opacity:0;font-size:16px!important}
+#amountNum{vertical-align:middle}
+#rateNote{display:block;text-align:center;font-size:.7rem;color:var(--soft);margin:10px 0}
+#rateNote[hidden]{display:none}
+#rows .row,#balances .row,#venn .row{flex-wrap:wrap}
+#rows .row b,#balances .row b,#venn .row b,.stat b{margin-left:auto;white-space:normal;overflow-wrap:anywhere;text-align:right}
+#spent,#spentTotal{white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 512 512"><defs><radialGradient id="sp-bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#2b2b2b"/><stop offset="1" stop-color="#000000"/></radialGradient><linearGradient id="sp-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2c14e"/><stop offset="1" stop-color="#9a6b0c"/></linearGradient><linearGradient id="sp-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ff0b8"/><stop offset="1" stop-color="#1f9d63"/></linearGradient><linearGradient id="sp-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ae"/><stop offset="1" stop-color="#e09a18"/></linearGradient></defs><rect width="512" height="512" fill="url(#sp-bg)"/><ellipse cx="256" cy="438" rx="190" ry="20" fill="#9a6b0c" opacity=".22"/><rect x="70" y="128" width="348" height="150" rx="30" fill="#5c3f05"/><g fill="url(#sp-n)" stroke="#0c5c38" stroke-width="5"><rect x="112" y="92" width="270" height="140" rx="16" transform="rotate(-9 247 162)"/><rect x="126" y="122" width="270" height="140" rx="16" transform="rotate(3 261 192)"/></g><circle cx="264" cy="166" r="27" fill="#e9fff2" transform="rotate(3 261 192)"/><path d="M58 196 q0 -20 26 -14 l12 3 H414 a38 38 0 0 1 38 38 V386 a40 40 0 0 1 -40 40 H98 a40 40 0 0 1 -40 -40Z" fill="url(#sp-l)"/><path d="M82 214 H428 M82 402 H428" stroke="#fff0c2" stroke-width="5" stroke-dasharray="16 12" stroke-linecap="round" fill="none"/><path d="M466 260 H352 a50 50 0 0 0 0 100 H466 q10 0 10 -12 V272 q0 -12 -10 -12Z" fill="#ffd97a" stroke="#5c3f05" stroke-width="6"/><circle cx="362" cy="310" r="23" fill="url(#sp-c)" stroke="#8a5200" stroke-width="5"/><g class="eyes" fill="#2b160c"><circle cx="150" cy="288" r="22"/><circle cx="250" cy="288" r="22"/><g fill="#fff"><circle cx="158" cy="280" r="8"/><circle cx="258" cy="280" r="8"/></g></g><path d="M176 324 q24 30 48 0" fill="none" stroke="#2b160c" stroke-width="10" stroke-linecap="round"/><g fill="#ff6f8e" opacity=".75"><ellipse cx="112" cy="328" rx="24" ry="13"/><ellipse cx="288" cy="328" rx="24" ry="13"/></g></svg><b>WALLO</b></div>
 <div id="lock" hidden><form class="card" id="unlock"><h2>Wallo is locked</h2>
 <button type="button" id="faceOpen" class="main" hidden>Open with Face ID</button>
-<input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter your PIN" required><button class="main">Open</button>
-<button type="button" id="forgot">Forgot PIN</button></form></div>
+<input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter your PIN" required>
+<button type="button" id="forgot">Forgot PIN</button>
+<button class="main">Open</button></form></div>
 <div id="pad" hidden><div class="tools"><button type="button" id="padCancel">Cancel</button>
 <button type="button" data-ink="#111111" aria-label="Black">⚫</button><button type="button" data-ink="#e5484d" aria-label="Red">🔴</button><button type="button" data-ink="#2f6fed" aria-label="Blue">🔵</button><button type="button" data-ink="#f5b301" aria-label="Yellow">🟡</button>
 <button type="button" id="padClear">Clear</button><button type="button" id="padDone" class="main">Done</button></div><canvas id="canvas"></canvas></div>
@@ -222,9 +238,9 @@ nav{background:color-mix(in srgb,var(--card) 95%,transparent)}
 <span><span id="say" aria-live="polite"></span><small>Tap me for another</small></span></button>
 
 <div class="card hero" data-tab="home">
-<div class="row"><span class="soft" id="leftLabel">Money left</span></div>
+<div class="head"><span class="soft" id="leftLabel">Money left</span></div>
 <input type="month" id="month" aria-label="Month">
-<div class="total" id="spent"></div>
+<div class="total" id="spent"><label id="pick"><span id="sign"></span><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 7l4-4 4 4M2 13l4 4 4-4"/></svg><select id="currency" aria-label="Change currency"></select></label><span id="amountNum"></span></div>
 <div class="soft" id="compare"></div>
 <div class="soft" id="received"></div>
 </div>
@@ -241,7 +257,7 @@ nav{background:color-mix(in srgb,var(--card) 95%,transparent)}
 <form class="card" id="form" data-tab="add">
 <div class="head"><h2>Quick add</h2><input id="date" class="smalldate" type="date" aria-label="Date" required></div>
 <select id="type"><option value="out">Money spent</option><option value="in">Money received</option></select>
-<input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Amount (UGX)" required>
+<input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Amount" required>
 <select id="account" aria-label="Account"></select>
 <select id="category" aria-label="Category"></select>
 <input id="note" placeholder="Note (optional)" maxlength="80">
@@ -286,12 +302,15 @@ nav{background:color-mix(in srgb,var(--card) 95%,transparent)}
 <select id="kind" aria-label="What to add"><option value="budget">Monthly budget</option><option value="goal">Savings goal</option><option value="bill">Bill</option><option value="owed">Someone owes me</option><option value="owe">I owe someone</option></select>
 <select id="budgetCat" aria-label="Budget category"></select>
 <input id="planName" placeholder="Name" maxlength="60">
-<input id="planAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="Amount (UGX)" required>
+<input id="planAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="Amount" required>
 <label class="soft" id="dueLabel">Due date<input id="due" type="date"></label>
 <button class="main">Add</button>
 </form>
 </div>
 <div class="card" data-tab="records"><h2>Where the money went 🍩</h2><div class="soft">Money spent</div><div class="total" id="spentTotal"></div><div id="venn"></div></div>
+<div class="card" data-tab="records" id="dayCard"><h2>Day by day 📅</h2>
+<div class="daypick"><button type="button" id="dayPrev" aria-label="Day before">‹</button><input type="date" id="day" aria-label="Day"><button type="button" id="dayNext" aria-label="Day after">›</button></div>
+<div id="dayView"></div></div>
 <div class="card" data-tab="records"><h2 id="recordsTitle">Records</h2><div id="list"></div></div>
 <div class="card" data-tab="records"><h2>Past months 🗂️</h2><div id="history"></div></div>
 
@@ -305,6 +324,7 @@ nav{background:color-mix(in srgb,var(--card) 95%,transparent)}
 <label class="soft">Restore a backup<input type="file" id="restore" accept=".json"></label>
 <div class="soft">Your records are saved only on this device.</div>
 </div>
+<a id="rateNote" href="https://www.exchangerate-api.com" target="_blank" rel="noopener" hidden>Rates By Exchange Rate API</a>
 </main>
 </div>
 <nav aria-label="Sections">
@@ -332,6 +352,7 @@ function tidy(d){
   d.accounts = [...new Set(d.accounts.map(a => a === 'Bank 1' ? 'Centenary Bank' : a))].filter(a => a !== 'Bank 2' || used(a));
   d.removed = d.removed || [];
   d.start = d.start || {};
+  d.fixes = d.fixes || [];
   ['Centenary Bank','Stanbic Bank','I&M Bank','Loan','Other'].forEach(a => { if (!d.accounts.includes(a) && !d.removed.includes(a)) d.accounts.push(a); });
 }
 
@@ -344,10 +365,40 @@ function save(){
   try { localStorage.setItem(KEY, JSON.stringify(data)); }
   catch (e) { alert('Could not save. Turn off private browsing and try again.'); }
 }
-const money = n => 'UGX ' + n.toLocaleString('en-US');
+// Amounts are always stored in shillings; only what you see and type is converted.
+const RATES = 'wallo-rates';
+// Built-in starting rates per 1 US dollar (currencymatrix.com, 30 Dec 2026), used until newer ones download.
+const USD_UGX = 4334.37;
+const START = {UGX:1, USD:1 / USD_UGX};
+'EUR=0.943177,GBP=0.787062,CAD=1.4433,AUD=1.5449,CHF=0.868588,JPY=162.36,AED=3.6725,AFN=66.7977,ALL=84.0215,AMD=356.99,ANG=1.79,AOA=913,ARS=1628.51,AWG=1.8,AZN=1.7,BAM=1.8406,BBD=2,BDT=125.23,BGN=1.8447,BHD=0.376974,BIF=3009.61,BMD=1,BND=1.3015,BOB=11.6629,BRL=5.7259,BSD=1,BTN=93.7157,BWP=14.5812,BYN=3.0206,BZD=2.0047,CDF=2319.83,CLP=1022.58,CNY=6.6625,COP=3420.38,CRC=444.56,CUC=1,CUP=25.75,CVE=103.94,CZK=23.1129,DJF=177.83,DKK=7.0505,DOP=61.2085,DZD=140.46,EGP=53.3819,ERN=15,ETB=162.13,FJD=2.3268,FKP=0.787062,GEL=2.5878,GHS=12.0241,GIP=0.787062,GMD=74.4002,GNF=8979.92,GTQ=7.664,GYD=209.62,HKD=7.8412,HNL=26.8345,HRK=7.1063,HTG=131.12,HUF=342.51,IDR=18496.12,ILS=3.3272,INR=93.7429,IQD=1515.74,IRR=1374600,ISK=127.33,JMD=158.38,JOD=0.709,KES=129.98,KGS=87.45,KHR=4080.8,KMF=464.01,KPW=900,KRW=1335.5,KWD=0.309108,KYD=0.833239,KZT=452.94,LAK=22616.84,LBP=89552.51,LKR=334.1,LRD=160.97,LSL=17.9324,LYD=6.5563,MAD=10.331,MDL=18.6899,MGA=4615.33,MKD=58.0402,MMK=2099.95,MNT=3599,MOP=8.0759,MRU=40.8247,MUR=47.18,MVR=15.4346,MWK=1733.76,MXN=19.9956,MYR=4.1719,MZN=63.83,NAD=17.9323,NGN=1393.69,NIO=36.7926,NOK=10.0107,NPR=149.95,NZD=1.8684,OMR=0.384492,PAB=1,PEN=3.5077,PGK=4.5305,PHP=64.289,PKR=276.08,PLN=4.1913,PYG=6194.83,QAR=3.6449,RON=5.0463,RSD=110.74,RUB=83.0008,RWF=1480.01,SAR=3.7554,SBD=8.1645,SCR=13.9255,SDG=601.5,SEK=10.5835,SGD=1.3022,SHP=0.787062,SLE=24.65,SLL=20969.5,SOS=571.45,SRD=37.386,SSP=130.26,STN=23.0955,SVC=8.749,SYP=122,SZL=17.927,THB=33.9998,TJS=9.2386,TMT=3.5033,TND=3.1064,TOP=2.4078,TRY=51.7092,TTD=6.7938,TWD=33.0651,TZS=2817.5,UAH=45.3004,UYU=41.4742,UZS=12103.88,VES=946.78,VND=25943.71,VUV=118.43,WST=2.7509,XAF=618.68,XCD=2.7026,XCG=1.8019,XOF=618.68,XPF=112.55,YER=236.46,ZAR=17.9767,ZMW=22.8879,ZWG=26.688,ZWL=322'.split(',').forEach(p => { const [c, v] = p.split('='); START[c] = v / USD_UGX; });
+let fx = {time:0, rates:START};
+try {
+  const kept = JSON.parse(localStorage.getItem(RATES));
+  if (kept) fx = {time: kept.time, asof: kept.asof, rates: {...START, ...kept.rates}};
+} catch (e) {}
+const cur = () => data.currency && fx.rates[data.currency] > 0 ? data.currency : 'UGX';
+const rate = () => cur() === 'UGX' ? 1 : fx.rates[cur()];
+const SIGNS = {UGX:'USh', KES:'KSh', TZS:'TSh', RWF:'FRw', BIF:'FBu', ETB:'Br', CDF:'FC', SSP:'SS£', EGP:'E£', ZAR:'R', NGN:'₦', GHS:'GH₵', ZMW:'ZK', MWK:'MK', BWP:'P', USD:'$', CAD:'C$', AUD:'A$', NZD:'NZ$', HKD:'HK$', SGD:'S$', CNY:'CN¥', JPY:'¥', CHF:'Fr', AED:'DH', SAR:'SR', INR:'₹', EUR:'€', GBP:'£'};
+function sign(code){
+  if (SIGNS[code]) return SIGNS[code];
+  try { return new Intl.NumberFormat('en', {style:'currency', currency:code, currencyDisplay:'narrowSymbol'}).formatToParts(0).find(p => p.type === 'currency').value; }
+  catch (e) { return code; }
+}
+const figure = n => (n * rate()).toLocaleString('en-US', {maximumFractionDigits:2});
+const money = n => sign(cur()) + ' ' + figure(n);
+const typed = text => num(text) / rate();
+async function getRates(){
+  try {
+    const d = await (await fetch('https://open.er-api.com/v6/latest/UGX')).json();
+    if (d.result !== 'success') return false;
+    fx = {time: Date.now(), asof: d.time_last_update_unix, rates: {...START, ...d.rates}};
+    try { localStorage.setItem(RATES, JSON.stringify(fx)); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
 const pad = n => String(n).padStart(2,'0');
 const now = new Date();
-const today = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+let today = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
 $('date').value = today;
 $('month').value = today.slice(0,7);
 
@@ -408,8 +459,9 @@ function open_(field, value){
 }
 const num = text => Number(String(text || '').replace(/[,\s]/g, ''));
 function commas(input){
-  const digits = input.value.replace(/\D/g, '').slice(0, 12);
-  input.value = digits ? Number(digits).toLocaleString('en-US') : '';
+  const [whole, ...rest] = input.value.replace(/[^\d.]/g, '').split('.');
+  const grouped = whole.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  input.value = rest.length ? (grouped || '0') + '.' + rest.join('').slice(0, 2) : grouped;
 }
 function spend(row, account, type){
   if (closed(type === 'in' ? ($('addDate').value || today).slice(0,7) : $('month').value || today.slice(0,7))) return closedNote(row);
@@ -418,19 +470,15 @@ function spend(row, account, type){
   if (open) open.remove();
   if (same) return;
   const form = el('form', undefined, 'adder'), input = el('input'), add = el('button', 'Add', 'main');
-  input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'off';
-  input.placeholder = 'Amount (UGX)'; input.setAttribute('aria-label', (type === 'in' ? 'Money put in ' : 'Amount spent from ') + account);
+  input.type = 'text'; input.inputMode = 'decimal'; input.autocomplete = 'off';
+  input.placeholder = (type === 'in' ? 'Money in (' : 'Spent now (') + sign(cur()) + ')'; input.setAttribute('aria-label', (type === 'in' ? 'Money put in ' : 'Amount spent from ') + account);
   input.oninput = () => commas(input);
   form.append(input, add);
   form.onsubmit = e => {
     e.preventDefault();
-    const amount = num(input.value);
+    const amount = typed(input.value);
     if (input.value === '') return input.focus();
     const month = type === 'in' ? ($('addDate').value || today).slice(0,7) : $('month').value || today.slice(0,7);
-    const mine = r => r.type === type && r.account === account && r.date.startsWith(month);
-    const detailed = data.records.filter(r => mine(r) && (r.note || r.category !== 'Other')).length;
-    if (detailed && !confirm('This also removes ' + detailed + ' detailed record(s) for ' + account + ' this month. Continue?')) return;
-    data.records = data.records.filter(r => !mine(r));
     const date = type === 'in' ? $('addDate').value || today : month === today.slice(0,7) ? today : month + '-01';
     data.records.push({type, amount, account, category:'Other', date, time: timeNow(), note:''});
     if (type === 'in') $('month').value = month;
@@ -465,7 +513,7 @@ function edit(r){
     const field = $(k);
     if (field.options && ![...field.options].some(o => o.value === r[k])) field.add(new Option(r[k], r[k]));
     field.value = r[k] || '';
-    if (k === 'amount') commas(field);
+    if (k === 'amount') { field.value = (r.amount * rate()).toFixed(2).replace(/\.00$/, ''); commas(field); field.dataset.was = field.value; }
   }
   $('form').querySelector('h2').textContent = 'Edit record';
   $('form').querySelector('.main').textContent = 'Save changes';
@@ -507,6 +555,7 @@ function menu(name){
       data.accounts = data.accounts.filter(a => a !== name);
       data.records = data.records.filter(r => r.account !== name || closed(r.date.slice(0,7)));
       delete data.start[name];
+      data.fixes = data.fixes.filter(f => f.account !== name || closed(f.date.slice(0,7)));
       forget(); done();
     });
     yes.className = 'danger';
@@ -523,7 +572,7 @@ function menu(name){
       if (!next || data.accounts.some(a => a !== name && a.toLowerCase() === next.toLowerCase())) return input.focus();
       if (next !== name) {
         data.accounts[data.accounts.indexOf(name)] = next;
-        data.records.forEach(r => { if (r.account === name) r.account = next; });
+        data.records.concat(data.fixes).forEach(r => { if (r.account === name) r.account = next; });
         if (name in data.start) { data.start[next] = data.start[name]; delete data.start[name]; }
         data.removed = data.removed.filter(a => a !== next); forget();
       }
@@ -537,21 +586,23 @@ function menu(name){
 }
 $('menu').onclick = e => { if (e.target === $('menu') && Date.now() - opened > 600) $('menu').hidden = true; };
 
-function hold_money(row, name, net){
+function hold_money(row, name, left){
   if (closed($('month').value || today.slice(0,7))) return closedNote(row);
   const open = document.querySelector('.adder:not(#newAccount)');
   const same = open && open.previousElementSibling === row;
   if (open) open.remove();
   if (same) return;
   const form = el('form', undefined, 'adder'), input = el('input'), ok = el('button', 'Save', 'main');
-  input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'off';
+  input.type = 'text'; input.inputMode = 'decimal'; input.autocomplete = 'off';
   input.placeholder = 'Money in it now'; input.setAttribute('aria-label', 'Money now in ' + name);
   input.oninput = () => commas(input);
   form.append(input, ok);
   form.onsubmit = e => {
     e.preventDefault();
     if (input.value === '') return input.focus();
-    data.start[name] = num(input.value) - net;
+    const change = typed(input.value) - left;
+    if (change) data.fixes.push({account: name, amount: change, date: today, time: timeNow()});
+    else if (!(name in data.start)) data.start[name] = 0;
     save(); render();
   };
   row.after(form);
@@ -563,6 +614,46 @@ function closedNote(row){
   if (open) open.remove();
   row.after(el('div', 'This month is finished. You can view it, not change it.', 'soft adder'));
 }
+const startOf = (name, month) => (data.start[name] || 0) + sum(data.fixes.filter(f => f.account === name && f.date.slice(0,7) <= month));
+const shift = (date, by) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + by); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
+const signed = n => (Math.round(n * 100) < 0 ? '- ' : '') + money(Math.abs(n));
+function day_(){
+  const date = $('day').value || today, box = $('dayView');
+  box.replaceChildren();
+  $('dayNext').disabled = date >= today;
+  const mine = list => list.filter(r => data.accounts.includes(r.account));
+  const records = data.records.filter(r => r.date === date).sort((a,b) => (a.time || '').localeCompare(b.time || ''));
+  const fixes = data.fixes.filter(f => f.date === date);
+  const past = mine(data.records.filter(r => r.date < date));
+  const started = data.accounts.reduce((t, a) => t + (data.start[a] || 0), 0) + sum(mine(data.fixes.filter(f => f.date < date)))
+    + sum(past.filter(r => r.type === 'in')) - sum(past.filter(r => r.type === 'out'));
+  const cameIn = sum(mine(records).filter(r => r.type === 'in')), out = records.filter(r => r.type === 'out'), spent = sum(mine(out)), fixed = sum(mine(fixes));
+  const line = (label, value, cls) => { const row = el('div', undefined, cls || 'stat'); row.append(el('span', label), el('b', value)); box.append(row); };
+  box.append(el('div', new Intl.DateTimeFormat('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(new Date(date + 'T12:00:00'))
+    + (date === today ? ' · today' : date === shift(today, -1) ? ' · yesterday' : ''), 'soft'));
+  line('Started with', signed(started));
+  line('Money in', '+ ' + money(cameIn));
+  line('Spent', '- ' + money(spent));
+  if (fixes.length) line('Changed by hand', (fixed < 0 ? '- ' : '+ ') + money(Math.abs(fixed)));
+  line('Ended with', signed(started + cameIn - spent + fixed));
+  const before = sum(mine(data.records.filter(r => r.type === 'out' && r.date === shift(date, -1))));
+  if (spent || before) box.append(el('div', spent === before ? 'Same spending as the day before.'
+    : 'You spent ' + money(Math.abs(spent - before)) + (spent > before ? ' more' : ' less') + ' than the day before.', 'soft'));
+  [['Where it went from', 'account'], ['What it went on', 'category']].forEach(([title, field]) => {
+    if (!out.length || (field === 'category' && out.every(r => r.category === 'Other'))) return;
+    box.append(el('h3', title));
+    const totals = {};
+    out.forEach(r => totals[r[field]] = (totals[r[field]] || 0) + r.amount);
+    Object.entries(totals).sort((a,b) => b[1] - a[1]).forEach(([name, value]) => line(name, money(value)));
+  });
+  box.append(el('h3', 'Every transaction'));
+  if (!records.length && !fixes.length) box.append(el('div', 'Nothing recorded on this day.', 'soft'));
+  [...records, ...fixes.map(f => ({...f, type:'fix'}))].sort((a,b) => (a.time || '').localeCompare(b.time || '')).forEach(r => {
+    const words = [r.time, r.account, r.type === 'fix' ? 'Balance changed by hand' : r.type === 'in' ? 'Money in' : 'Spent', r.category === 'Other' ? '' : r.category, r.note];
+    line(words.filter(Boolean).join(' · '), (r.type === 'out' || r.amount < 0 ? '- ' : '+ ') + money(Math.abs(r.amount)), 'entry');
+  });
+}
+function openDay(date){ $('day').value = date; day_(); $('dayCard').scrollIntoView({behavior:'smooth'}); }
 function history_(){
   const box = $('history'), open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.month));
   box.replaceChildren();
@@ -580,6 +671,7 @@ function history_(){
       const that = records.filter(r => r.date === date).sort((a,b) => (a.time || '').localeCompare(b.time || ''));
       const head = el('div', undefined, 'day');
       head.append(el('span', date), el('b', 'Spent ' + money(sum(that.filter(r => r.type === 'out')))));
+      tappable(head, () => openDay(date));
       block.append(head);
       that.forEach(r => {
         const line = el('div', undefined, 'entry');
@@ -613,9 +705,9 @@ function accounts(month){
     rows.append(add);
     const upTo = mine.filter(r => r.date.slice(0,7) <= month);
     const net = sum(upTo.filter(r => r.type === 'in')) - sum(upTo.filter(r => r.type === 'out'));
-    const left = (data.start[name] || 0) + net;
+    const left = startOf(name, month) + net;
     const row = dotRow(name, (left < 0 ? '- ' : '') + money(Math.abs(left)));
-    tappable(row, () => hold_money(row, name, net));
+    tappable(row, () => hold_money(row, name, left));
     balances.append(row);
   });
 }
@@ -714,21 +806,28 @@ function render(){
   const before = sum(data.records.filter(r => r.type === 'out' && r.date.startsWith(prev)));
 
   const upTo = data.records.filter(r => r.date.slice(0,7) <= month && data.accounts.includes(r.account));
-  const opening = data.accounts.reduce((t, a) => t + (data.start[a] || 0), 0);
+  const opening = data.accounts.reduce((t, a) => t + startOf(a, month), 0);
   const balance = opening + sum(upTo.filter(r => r.type === 'in')) - sum(upTo.filter(r => r.type === 'out'));
-  const hasMoney = upTo.some(r => r.type === 'in') || data.accounts.some(a => a in data.start);
+  const hasMoney = upTo.some(r => r.type === 'in') || data.accounts.some(a => a in data.start) || data.fixes.length > 0;
   $('leftLabel').textContent = hasMoney && balance < 0 ? 'Short by' : 'Money left';
-  $('spent').textContent = hasMoney ? money(Math.abs(balance)) : money(0);
+  $('sign').textContent = sign(cur());
+  $('amountNum').textContent = figure(hasMoney ? Math.abs(balance) : 0);
+  $('amount').placeholder = 'Amount (' + sign(cur()) + ')';
+  $('rateNote').hidden = cur() === 'UGX';
+  $('rateNote').textContent = fx.time ? 'Rates By Exchange Rate API' + (fx.asof ? ' · updated ' + new Date(fx.asof * 1000).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) : '') : 'Rates of 30 Dec 2026 · currencymatrix.com';
+  $('rateNote').href = fx.time ? 'https://www.exchangerate-api.com' : 'https://currencymatrix.com/converter/usd';
   const added = opening + sum(upTo.filter(r => r.type === 'in')), used = sum(upTo.filter(r => r.type === 'out'));
   $('compare').textContent = hasMoney ? 'All your accounts added together.' : 'Tap an account below and type the money in it.';
   $('received').textContent = hasMoney ? 'Spent: − ' + money(used) : '';
-  $('spent').style.fontSize = Math.min(2.2, 27 / $('spent').textContent.length).toFixed(2) + 'rem';
+  $('spent').style.fontSize = Math.min(2.2, 27 / (sign(cur()).length + 2 + $('amountNum').textContent.length)).toFixed(2) + 'rem';
   accounts(month);
   chart($('byCategory'), out, 'category');
 
   renderPlans(out);
   renderNotes();
   history_();
+  day_();
+  $('currency').value = cur();
   meaning(month, inMonth, out, hasMoney ? balance : null);
   $('spentTotal').textContent = money(spent);
   venn(out);
@@ -911,7 +1010,7 @@ function renderPlans(out){
     } else if (x.kind === 'goal') {
       info.append(el('b', x.name), el('div', money(x.saved || 0) + ' of ' + money(x.amount), 'soft'), progress((x.saved || 0) / x.amount));
       item.append(button('+', () => {
-        const n = num(prompt('How much did you save? (UGX)'));
+        const n = num(prompt('How much did you save?'));
         if (n > 0) { x.saved = (x.saved || 0) + n; save(); render(); }
       }));
     } else if (x.kind === 'bill') {
@@ -1028,11 +1127,21 @@ $('pin').onclick = async () => {
   if (!stored()) return choosePin();
   if (confirm('Remove your PIN?')) clearPin();
 };
+let checking = false, pressingButton = false;
 $('unlock').onsubmit = async e => {
   e.preventDefault();
-  if (await hash($('code').value) === stored()) lock(false);
-  else { alert('Wrong PIN.'); $('code').value = ''; }
+  if (checking || !$('code').value) return;
+  checking = true;
+  const ok = await hash($('code').value) === stored();
+  $('code').value = '';
+  if (ok) lock(false); else alert('Wrong PIN.');
+  checking = false;
 };
+// The keyboard's tick only closes the keyboard, so closing it with a PIN typed also opens the app.
+$('unlock').onpointerdown = e => { pressingButton = !!e.target.closest('button'); if (pressingButton) setTimeout(() => pressingButton = false, 800); };
+$('code').onblur = () => setTimeout(() => {
+  if (!pressingButton && !$('lock').hidden && !document.hidden && document.activeElement !== $('code') && $('code').value) $('unlock').requestSubmit();
+}, 150);
 $('forgot').onclick = async () => {
   const saved = localStorage.getItem(PHONE);
   if (saved) {
@@ -1053,7 +1162,7 @@ if (stored()) lock(true);
 
 $('form').onsubmit = e => {
   e.preventDefault();
-  const amount = num($('amount').value);
+  const amount = editing && $('amount').value === $('amount').dataset.was ? editing.amount : typed($('amount').value);
   if (!(amount > 0)) return;
   if (closed($('date').value.slice(0,7))) {
     const b = $('form').querySelector('.main'), was = b.textContent;
@@ -1145,8 +1254,26 @@ bar.onpointercancel = () => {
 };
 tabs.forEach((b, i) => b.onclick = () => choose(i));
 show('home');
-tappable($('spent'), () => { $('balances').scrollIntoView({behavior:'smooth', block:'center'}); });
+tappable($('amountNum'), () => { $('balances').scrollIntoView({behavior:'smooth', block:'center'}); });
 $('addDate').value = today;
+$('day').value = $('day').max = today;
+$('day').onchange = day_;
+$('dayPrev').onclick = () => { $('day').value = shift($('day').value || today, -1); day_(); };
+$('dayNext').onclick = () => { if (($('day').value || today) < today) { $('day').value = shift($('day').value || today, 1); day_(); } };
+const names = new Intl.DisplayNames(['en'], {type:'currency'});
+const first = ['UGX','USD','EUR','GBP','KES','TZS','RWF','ZAR','NGN','AED','CNY','INR','JPY','CAD','AUD','CHF'];
+[...first, ...(Intl.supportedValuesOf ? Intl.supportedValuesOf('currency').filter(c => !first.includes(c)) : [])]
+  .filter(c => fx.rates[c] > 0).forEach(c => $('currency').add(new Option(sign(c) + ' · ' + names.of(c), c)));
+$('currency').value = cur();
+$('currency').onchange = () => {
+  data.currency = $('currency').value; save(); render();
+  getRatesIfOld();
+};
+function getRatesIfOld(){
+  if (Date.now() - fx.time > 6 * 3600 * 1000) getRates().then(ok => { if (ok && cur() !== 'UGX' && !document.querySelector('.adder:not(#newAccount)')) render(); });
+}
+getRatesIfOld();
+setInterval(getRatesIfOld, 3600 * 1000);
 $('addDate').min = $('date').min = today.slice(0,7) + '-01';
 $('addDate').onchange = render;
 $('details').onclick = () => { full = true; show('add'); };
@@ -1202,12 +1329,23 @@ function clock(){
   $('clock').innerHTML = dots;
 }
 clock();
-function beat(){ clock(); setTimeout(beat, 1000 - Date.now() % 1000 + 5); }
+function newDay(){
+  const d = new Date(), date = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  if (date === today || editing || document.querySelector('.adder:not(#newAccount)')) return;
+  const was = today;
+  today = date; now.setTime(d.getTime());
+  if ($('month').value === was.slice(0,7)) $('month').value = date.slice(0,7);
+  if ($('day').value === was) $('day').value = date;
+  $('day').max = $('date').value = $('addDate').value = date;
+  $('addDate').min = $('date').min = date.slice(0,7) + '-01';
+  render();
+}
+function beat(){ newDay(); clock(); setTimeout(beat, 1000 - Date.now() % 1000 + 5); }
 beat();
 const startedOn = new Date().toDateString();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
-  if (new Date().toDateString() !== startedOn) location.reload(); else clock();
+  if (new Date().toDateString() !== startedOn) location.reload(); else { clock(); getRatesIfOld(); }
 });
 render();
 </script>
